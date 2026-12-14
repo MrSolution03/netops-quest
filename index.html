@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetOps Quest</title>
+<meta name="claude:search" content="A CCNA practice game. You play a new network engineer at a fictional copper mining company, take on 26 lab missions, earn XP and ranks, and play timed mini-games for subnetting, IOS modes and port numbers, plus a bug-hunt game where you find the broken line in Cisco configurations. Dark control-room look with copper accents, like a gamified study tracker or a career-mode quiz app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1a17;--panel:#11261f;--line:#24443a;--ink:#eaf4ef;--dim:#9fbcb1;--cu:#e0803f;--cu2:#ffb27a;--ok:#5fd39a;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 16px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cu2);outline-offset:2px}
+button.pri{background:var(--cu);border-color:var(--cu);color:#1b0d03;font-weight:700}
+input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0a1512;color:var(--ink);padding:8px 12px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:linear-gradient(180deg,#132e26,#0b1a17);border-bottom:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:28px}
+.hero h1{font-size:clamp(34px,5vw,52px)}
+.hero p{color:var(--dim);max-width:60ch;margin:10px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.rank{display:flex;gap:16px;align-items:center;margin-top:20px}
+.rank svg{flex:none}
+.rname{font-family:"Chakra Petch";font-size:24px}
+.bar{height:14px;background:#0a1512;border-radius:99px;overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cu),var(--cu2));width:0}
+.stats{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:14px;color:var(--dim)}
+.stats b{color:var(--ink);font-size:20px;font-family:"Chakra Petch"}
+.scene{width:100%;height:auto;border-radius:16px;display:block}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.scene{max-height:220px}}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding-block:14px}
+nav a{color:var(--ink);text-decoration:none;padding:10px 16px;border-radius:99px;border:1px solid var(--line);min-height:44px;display:inline-flex;align-items:center}
+nav a.on{background:var(--cu);border-color:var(--cu);color:#1b0d03;font-weight:700}
+</style>
+<header>
+ <div class="wrap hero">
+  <div>
+   <h1>NetOps Quest</h1>
+   <p>You are the new network engineer at Kalwe Copper Works. Clear missions in Packet Tracer, train in the arcade, hunt bugs in broken configs, and climb from Intern to CCNA Ready.</p>
+   <div class="rank">
+    <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="33" fill="#1b3a30" stroke="#e0803f" stroke-width="3"/><path d="M18 40a18 18 0 0 1 36 0z" fill="#ffb27a"/><rect x="14" y="40" width="44" height="6" rx="3" fill="#e0803f"/><rect x="33" y="22" width="6" height="12" rx="2" fill="#e0803f"/><circle cx="36" cy="54" r="4" fill="#5fd39a"/></svg>
+    <div style="flex:1">
+     <div class="rname" id="rname"></div>
+     <div id="rnext" style="color:var(--dim);font-size:14px"></div>
+     <div class="bar"><i id="rbar"></i></div>
+    </div>
+   </div>
+   <div class="stats">
+    <span><b id="sxp">0</b> XP</span>
+    <span><b id="sdone">0</b>/26 missions</span>
+    <span><b id="sbug">0</b>/16 bugs fixed</span>
+    <span><b id="sstreak">0</b> day streak</span>
+   </div>
+  </div>
+  <svg class="scene" viewBox="0 0 520 320" role="img" aria-label="Night control room at a copper mine: a server rack with blinking lights in front of a mine headframe">
+   <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2b24"/><stop offset="1" stop-color="#1d4a3c"/></linearGradient><linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a4a22"/><stop offset="1" stop-color="#4a2611"/></linearGradient></defs>
+   <rect width="520" height="320" fill="url(#sky)"/>
+   <circle cx="430" cy="60" r="26" fill="#ffe1c4" opacity=".9"/>
+   <path d="M0 230 C90 170 170 200 250 180 S420 150 520 190 V320 H0Z" fill="#2a5a49" opacity=".6"/>
+   <path d="M0 260 C110 210 200 240 300 215 S450 200 520 230 V320 H0Z" fill="url(#hill)"/>
+   <g stroke="#c9d6d0" stroke-width="4" fill="none" opacity=".8"><path d="M330 220 L360 90 L390 220"/><path d="M340 175 H380 M348 135 H372 M336 200 L384 150 M384 200 L336 150"/><circle cx="360" cy="86" r="10"/></g>
+   <rect x="0" y="282" width="520" height="38" fill="#0b1a17"/>
+   <g transform="translate(70 92)">
+    <rect x="8" y="196" width="150" height="10" rx="5" fill="#000" opacity=".35"/>
+    <rect width="150" height="196" rx="10" fill="#1c2b27" stroke="#4d6a60" stroke-width="2"/>
+    <rect x="10" y="10" width="130" height="176" rx="6" fill="#0d1714"/>
+    <g id="leds"></g>
+    <rect x="0" y="0" width="6" height="196" rx="3" fill="#6e8f84" opacity=".5"/>
+   </g>
+   <g transform="translate(250 170)">
+    <rect x="0" y="40" width="80" height="70" rx="12" fill="#e0803f"/>
+    <circle cx="40" cy="22" r="22" fill="#c68a62"/>
+    <path d="M14 18a26 26 0 0 1 52 0z" fill="#ffd166"/><rect x="10" y="16" width="60" height="7" rx="3" fill="#f2b632"/>
+    <rect x="22" y="56" width="36" height="24" rx="4" fill="#0d1714"/><rect x="26" y="60" width="28" height="16" rx="2" fill="#5fd39a" opacity=".8"/>
+   </g>
+  </svg>
+ </div>
+ <div class="wrap"><nav id="nav"><a href="#missions">Missions</a><a href="#arcade">Arcade</a><a href="#bughunt">Bug hunt</a><a href="#badges">Badges</a></nav></div>
+</header>
+
+<style>
+section{padding-block:28px}
+section[hidden]{display:none}
+.sec-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:end;margin-bottom:16px}
+.sec-h h2{font-size:clamp(28px,4vw,40px)}
+.sec-h p{color:var(--dim);margin:6px 0 0;max-width:70ch}
+.stage{margin:26px 0 12px;display:flex;align-items:center;gap:12px}
+.stage h3{font-size:22px;color:var(--cu2)}
+.stage span{color:var(--dim);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.m{display:flex;flex-direction:column;gap:8px}
+.m.done{border-color:#2f7a58;background:#122d25}
+.m.lock{opacity:.55}
+.m .top{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--dim)}
+.m h3{font-size:19px}
+.m p{margin:0;font-size:15px;color:#cfe2da}
+.m .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.m .act button{font-size:14px;padding:6px 12px}
+.tag{font-weight:700;color:var(--cu2)}
+.okk{color:var(--ok);font-weight:700}
+.note{color:var(--dim);font-size:14px;margin-top:14px}
+</style>
+<section id="missions" class="wrap">
+ <div class="sec-h"><div><h2>Mission board</h2><p>Each mission is one lab from your lab book. Do it in Packet Tracer, paste your work in the chat, and mark it done once Claude has corrected it. Want the story version? Copy a ticket request and paste it in the chat: your boss will send you the job.</p></div></div>
+ <div id="mlist"></div>
+ <p class="note">Your progress is saved in this browser only. Missions unlock in order, so finish the previous mission first.</p>
+</section>
+
+<style>
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.g h3{font-size:22px}.g p{color:#cfe2da;margin:8px 0 12px;font-size:15px}
+.g .best{color:var(--dim);font-size:14px;margin-bottom:12px}
+.play{margin-top:18px}
+.play .hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-family:"Chakra Petch";font-size:20px}
+.play .q{font-size:clamp(20px,3vw,28px);font-weight:700;margin:18px 0;overflow-wrap:anywhere}
+.play .q code{font-size:inherit;color:var(--cu2)}
+.ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.ans{display:flex;gap:10px;flex-wrap:wrap}.ans input{flex:1 1 200px}
+.fb{min-height:28px;margin-top:12px;font-weight:600}
+.timer{height:8px;background:#0a1512;border-radius:99px;overflow:hidden;margin-top:8px}.timer i{display:block;height:100%;background:var(--ok);width:100%;transition:width 1s linear}
+</style>
+<section id="arcade" class="wrap" hidden>
+ <div class="sec-h"><div><h2>Arcade</h2><p>60-second speed rounds. Each correct answer earns 2 XP, and beating your best score earns a 10 XP bonus. Play one round a day to keep your streak alive.</p></div></div>
+ <div class="games" id="glist"></div>
+ <div class="card play" id="play" hidden>
+  <div class="hud"><span id="gname"></span><span>Score <b id="gscore">0</b></span><span id="gtime">60s</span></div>
+  <div class="timer"><i id="gbar"></i></div>
+  <div class="q" id="gq"></div>
+  <div id="gin"></div>
+  <div class="fb" id="gfb" aria-live="polite"></div>
+ </div>
+</section>
+
+<style>
+.bugs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.bugs button{text-align:left;display:flex;flex-direction:column;gap:4px;padding:14px}
+.bugs button.fixed{border-color:#2f7a58;background:#122d25}
+.bugs small{color:var(--dim)}
+.cfg{background:#07110e;border:1px solid var(--line);border-radius:12px;padding:8px;margin:14px 0;overflow-x:auto}
+.cfg button{display:block;width:100%;text-align:left;border:0;border-radius:6px;background:none;min-height:36px;padding:6px 10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;white-space:pre}
+.cfg button:hover{background:#13261f}
+.cfg button.hit{background:#1d5a40}.cfg button.miss{background:#5a1d1d}
+.sym{background:#2a1a10;border:1px solid #6b3a1c;border-radius:12px;padding:12px 14px}
+</style>
+<section id="bughunt" class="wrap" hidden>
+ <div class="sec-h"><div><h2>Bug hunt</h2><p>Each ticket shows a symptom and a configuration with exactly one wrong line. Click the line you think is wrong. First-time fixes earn 15 XP. For a full break-and-fix in Packet Tracer, use the "Request a broken network" button on any mission.</p></div></div>
+ <div class="bugs" id="blist"></div>
+ <div class="card" id="bview" hidden style="margin-top:18px"></div>
+</section>
+
+<style>
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.bd{display:flex;gap:12px;align-items:center}
+.bd svg{flex:none}
+.bd.off{opacity:.45}
+.bd h3{font-size:17px}.bd p{margin:2px 0 0;font-size:14px;color:var(--dim)}
+.ranks{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.ranks span{padding:8px 12px;border-radius:99px;border:1px solid var(--line);font-size:14px}
+.ranks span.on{border-color:var(--cu);color:var(--cu2)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--cu);color:#1b0d03;font-weight:700;padding:12px 20px;border-radius:12px;box-shadow:0 8px 30px #0008;opacity:0;pointer-events:none;transition:opacity .3s;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px;padding-block:20px}
+</style>
+<section id="badges" class="wrap" hidden>
+ <div class="sec-h"><div><h2>Badges and ranks</h2><p>Badges unlock on their own as you play. Your rank grows with your XP.</p></div></div>
+ <div class="badges" id="dlist"></div>
+ <div class="ranks" id="rlist"></div>
+ <div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap"><button id="reset">Reset all progress</button><span id="rconf" style="color:var(--dim);align-self:center"></span></div>
+</section>
+<footer class="wrap">Kalwe Copper Works is a made-up company for this game.</footer>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='netops-quest-v1';
+const RANKS=[[0,'Intern'],[200,'Junior technician'],[600,'Network technician'],[1200,'Network engineer'],[2000,'Senior engineer'],[3000,'CCNA ready']];
+
+const M=[
+['Intern','Labs 0–3',[
+[0,'Packet Tracer and IOS navigation','Day one. The senior engineer hands you a console cable: "Learn your way around a router before you touch anything."'],
+[1,'Basic device configuration','The new plant switch arrived with no name and no password. Lock it down before the night shift starts.'],
+[2,'IPv4 addressing and VLSM','One /24 for the office, the control room, the warehouse and a router link. Plan it so nothing overlaps.'],
+[3,'SSH remote access','Your boss is tired of walking to the server room. Make every device reachable, securely.']]],
+['Junior technician','Labs 4–8 + Capstone 1',[
+[4,'Switching and the MAC table','"The network is slow" says the warehouse. Watch the switch learn, and catch a duplex mismatch.'],
+[5,'VLANs and voice','Finance and IT must not share one network, and the new IP phones arrive Monday.'],
+[6,'Trunks and 802.1Q','The second-floor switch can’t see VLAN 10. Build the trunk the right way.'],
+[7,'Inter-VLAN routing','Sales needs the IT helpdesk server. Route between the VLANs.'],
+[8,'CDP and LLDP','There is no network diagram anywhere. Discover what is plugged in where.'],
+['C1','Capstone 1: small office','Promotion test: build the whole new office network alone, with a timer.']]],
+['Network technician','Labs 9–14 + Capstone 2',[
+[9,'EtherChannel','The core link is full at every shift change. Bundle two cables into one.'],
+[10,'Spanning Tree','Someone looped a cable and the plant froze for 10 minutes. Make sure it never happens again.'],
+[11,'Static routing','Connect the HQ, plant and warehouse routers by hand.'],
+[12,'OSPF','Three sites now and more coming. Let the routers learn routes by themselves.'],
+[13,'IPv6','The new IoT sensors on the conveyor speak IPv6. Run both protocols.'],
+[14,'HSRP','The office lost the Internet when R1 rebooted. Give the PCs a gateway that never dies.'],
+['C2','Capstone 2: redundant routing','Promotion test: a network that survives any single failure.']]],
+['Network engineer','Labs 15–22 + Capstone 3',[
+[15,'DHCP and DNS','Visitors and new laptops every day. No more typing IP addresses by hand.'],
+[16,'NAT','A few public addresses for 300 people. Make them share.'],
+[17,'NTP, syslog, SNMP, backups','Logs from three routers show three different times. Fix time, logs, monitoring and backups.'],
+[18,'ACLs','A guest laptop reached the accounting server. Write the rules.'],
+[19,'Layer 2 security','A contractor plugged in a home router and half the office got a wrong gateway.'],
+[20,'Wireless','Tablets on the plant floor need Wi-Fi. Set up the controller.'],
+[21,'QoS','Phone calls break up every time the backups run. Put voice first.'],
+[22,'Automation','Change the NTP server on 200 devices before Friday. Time to script it.'],
+['C3','Capstone 3: branch office','Final test before the exam: a full branch with every service.']]]
+];
+const MIDS=M.flatMap(s=>s[2].map(x=>'m'+x[0]));
+
+const MODES=['User EXEC','Privileged EXEC','Global config','Interface config','Line config','Router config'];
+const CMDS=[['enable',0],['disable',1],['configure terminal',1],['show running-config',1],['copy running-config startup-config',1],['reload',1],['clock set 10:00:00 1 Jan 2027',1],['clear ip ospf process',1],['hostname R1',2],['enable secret class',2],['ip route 0.0.0.0 0.0.0.0 10.0.0.1',2],['vlan 10',2],['banner motd #Hi#',2],['username admin secret Pa55',2],['crypto key generate rsa',2],['ip dhcp excluded-address 10.1.1.1 10.1.1.9',2],['access-list 10 permit any',2],['spanning-tree mode rapid-pvst',2],['no ip domain-lookup',2],['ip address 10.0.0.1 255.255.255.0',3],['no shutdown',3],['switchport mode access',3],['encapsulation dot1Q 10',3],['standby 10 ip 192.168.10.1',3],['ip nat inside',3],['ip helper-address 10.0.0.1',3],['channel-group 1 mode active',3],['spanning-tree portfast',3],['ip access-group 100 in',3],['password cisco',4],['login local',4],['transport input ssh',4],['exec-timeout 5 0',4],['access-class 10 in',4],['logging synchronous',4],['router-id 1.1.1.1',5],['network 10.0.0.0 0.0.0.255 area 0',5],['passive-interface g0/0',5],['default-information originate',5],['auto-cost reference-bandwidth 10000',5]];
+const PORTS=[['FTP data','20'],['FTP control','21'],['SSH','22'],['Telnet','23'],['SMTP (email)','25'],['TACACS+','49'],['DNS','53'],['DHCP server','67'],['DHCP client','68'],['TFTP','69'],['HTTP','80'],['NTP','123'],['SNMP (queries)','161'],['SNMP (traps)','162'],['HTTPS','443'],['Syslog','514'],['RADIUS authentication','1812'],['CAPWAP control','5246'],['CAPWAP data','5247']];
+
+const BUGS=[
+['SSH login refused','Lab 3','Nobody can log in to SW1 over SSH, even with the right username and password.',['hostname SW1','ip domain-name ccna.lab','crypto key generate rsa general-keys modulus 1024','username admin secret Adm1nPass','line vty 0 15',' login',' transport input ssh'],5,'The VTY lines use "login", which asks for a line password that was never set. With personal accounts it must be "login local".'],
+['Native VLAN warning','Lab 6','The console of both switches keeps printing %CDP-4-NATIVE_VLAN_MISMATCH.',['! SW1','interface gi0/2',' switchport mode trunk',' switchport trunk native vlan 999','! SW2','interface gi0/2',' switchport mode trunk',' switchport trunk native vlan 99'],7,'The native VLAN must be the same on both ends of a trunk. SW2 uses 99, SW1 uses 999.'],
+['Everyone lost the network','Lab 6','After adding the voice VLAN to the trunk, every PC on SW2 lost connection. Only phones work.',['interface gi0/2',' switchport mode trunk',' switchport trunk native vlan 999',' switchport trunk allowed vlan 10,20,99,999','! later, to add voice:',' switchport trunk allowed vlan 30'],5,'Without "add", the allowed list is replaced by VLAN 30 only. The right command is "switchport trunk allowed vlan add 30".'],
+['VLAN 20 has no gateway','Lab 7','PCs in VLAN 20 can’t ping 192.168.20.1. VLAN 10 works fine.',['interface g0/0',' no shutdown','interface g0/0.10',' encapsulation dot1Q 10',' ip address 192.168.10.1 255.255.255.0','interface g0/0.20',' encapsulation dot1Q 10',' ip address 192.168.20.1 255.255.255.0'],6,'Subinterface .20 is tagged with VLAN 10. It must be "encapsulation dot1Q 20".'],
+['SVIs up, no routing','Lab 7','On the 3650, every SVI is up/up, but PCs in different VLANs can’t reach each other.',['no ip routing','interface vlan 10',' ip address 192.168.10.1 255.255.255.0',' no shutdown','interface vlan 20',' ip address 192.168.20.1 255.255.255.0',' no shutdown'],0,'Routing is switched off. A Layer 3 switch routes between VLANs only with "ip routing".'],
+['Bundle never forms','Lab 9','show etherchannel summary shows Po1(SD) and both members (I).',['! DSW1','interface range g1/0/23 - 24',' channel-group 1 mode passive','! DSW2','interface range g1/0/23 - 24',' channel-group 1 mode passive'],2,'Passive + passive: both sides wait and nobody asks. At least one side must be "active". (Changing either line fixes it; the task said DSW1 starts.)'],
+['OSPF neighbour drops','Lab 12','R2 and R3 were neighbours this morning. Since a change, show ip ospf neighbor on R2 shows nothing for R3.',['! R2','interface g0/2',' ip address 10.0.23.1 255.255.255.252',' ip ospf 1 area 0',' ip ospf hello-interval 5','! R3','interface g0/1',' ip address 10.0.23.2 255.255.255.252',' ip ospf 1 area 0'],4,'Hello and dead timers must match. R2 sends hellos every 5 s, R3 expects 10 s.'],
+['Wrong area','Lab 12','R1 and R3 never become OSPF neighbours, but every other pair works.',['! R1','router ospf 1',' network 10.0.12.0 0.0.0.3 area 0',' network 10.0.13.0 0.0.0.3 area 1','! R3','router ospf 1',' network 10.0.13.0 0.0.0.3 area 0'],3,'Both ends of a link must be in the same area. R1 put 10.0.13.0/30 in area 1.'],
+['Static route ignored','Lab 11','The route to LAN 3 never appears in R1’s routing table.',['interface g0/1',' ip address 10.0.12.1 255.255.255.252','interface g0/2',' ip address 10.0.13.1 255.255.255.252','ip route 192.168.3.0 255.255.255.0 10.0.31.2'],4,'The next hop 10.0.31.2 is not in any connected subnet, so the router can’t use the route. It should be 10.0.13.2.'],
+['Branch PCs get 169.254','Lab 15','PCs on R2’s LAN show 169.254.x.x addresses. The DHCP server is R1.',['! R2','interface g0/0',' ip address 192.168.20.1 255.255.255.0','interface g0/1',' ip address 10.0.0.2 255.255.255.252',' ip helper-address 10.0.0.1'],5,'The helper address must be on the interface facing the clients (G0/0), where their broadcasts arrive, not on G0/1.'],
+['Empty pool','Lab 15','Every PC in LAN A gets an APIPA address, and show ip dhcp binding is empty.',['ip dhcp excluded-address 192.168.10.1 192.168.10.254','ip dhcp pool LAN-A',' network 192.168.10.0 255.255.255.0',' default-router 192.168.10.1',' dns-server 192.168.10.100'],0,'The exclusion covers the whole subnet, so there is nothing left to lease. Exclude only the fixed addresses, for example .1 to .20.'],
+['NAT translates nothing','Lab 16','show ip nat translations is empty and PCs can’t reach the Internet.',['interface g0/0',' ip nat outside','interface g0/2',' ip nat inside','access-list 2 permit 192.168.20.0 0.0.0.255','ip nat inside source list 2 interface g0/2 overload'],1,'Inside and outside are swapped. The LAN interface (G0/0) is inside, the Internet interface (G0/2) is outside. (Both lines are wrong; this one is the first.)'],
+['The deny never works','Lab 18','FTP to the server should be blocked from everywhere except R1, but anyone can still use it. The counter on line 30 stays at 0.',['ip access-list extended FTP-ONLY-R1',' 10 permit tcp host 10.0.0.1 host 11.0.0.100 eq ftp',' 20 permit ip any any',' 30 deny tcp any host 11.0.0.100 eq ftp'],2,'First match wins. Line 20 permits everything before line 30 is ever read. Move the deny above the permit any.'],
+['Failover never happens','Lab 14','R1 loses its Internet link (G0/1), but stays HSRP active, and the PCs lose the Internet. R2 has priority 100 and preempt.',['interface g0/0',' standby version 2',' standby 10 ip 192.168.10.1',' standby 10 priority 105',' standby 10 preempt',' standby 10 track g0/1 2'],5,'Tracking lowers the priority by only 2: 105 − 2 = 103, still above R2’s 100. The decrement must be more than 5, for example 10.'],
+['Phone port keeps dying','Lab 19','The desk with an IP phone and a PC behind it goes err-disabled every morning.',['interface fa0/3',' switchport mode access',' switchport access vlan 10',' switchport voice vlan 30',' switchport port-security',' switchport port-security maximum 1',' switchport port-security violation shutdown'],5,'The port sees two MAC addresses (the phone and the PC), but only 1 is allowed. Use maximum 2 (or 3, as Cisco often advises for phones).'],
+['Rogue server still wins','Lab 19','DHCP snooping is on, but PCs still sometimes get the attacker’s gateway. The attacker is on Fa0/4, the real server is up Gi0/1.',['ip dhcp snooping','ip dhcp snooping vlan 1','no ip dhcp snooping information option','interface fa0/4',' ip dhcp snooping trust','interface gi0/1',' description Uplink to R1'],4,'The trust is on the attacker’s port. Only the uplink towards the real server (Gi0/1) must be trusted.']
+];
+
+const BADGES=[
+['First steps','Finish Lab 0',s=>s.done.m0],
+['Locksmith','Finish Labs 1 and 3',s=>s.done.m1&&s.done.m3],
+['Subnet ninja','Score 12+ in Subnet sprint',s=>s.hi.sub>=12],
+['Mode master','Score 20+ in Mode detective',s=>s.hi.mode>=20],
+['Port pro','Score 15+ in Port match',s=>s.hi.port>=15],
+['Bug hunter','Fix 5 bugs',s=>Object.keys(s.bugs).length>=5],
+['Exterminator','Fix all 16 bugs',s=>Object.keys(s.bugs).length>=16],
+['VLAN architect','Finish Labs 5, 6 and 7',s=>s.done.m5&&s.done.m6&&s.done.m7],
+['Loop breaker','Finish Lab 10',s=>s.done.m10],
+['Router whisperer','Finish Labs 11 and 12',s=>s.done.m11&&s.done.m12],
+['Promoted','Pass Capstone 1',s=>s.done.mC1],
+['Unbreakable','Pass Capstone 2',s=>s.done.mC2],
+['Exam ready','Pass Capstone 3',s=>s.done.mC3],
+['On fire','Keep a 3-day streak',s=>s.streak>=3],
+['Habit','Keep a 7-day streak',s=>s.streak>=7],
+['Arcade regular','Play 20 arcade rounds',s=>s.games>=20]
+];
+
+let S;
+const fresh=()=>({xp:50,done:{m0:true},bugs:{},hi:{sub:0,mode:0,port:0},streak:0,last:'',games:0});
+function load(d){S=Object.assign(fresh(),d&&d.xp!==undefined?d:{});if(!d||d.xp===undefined){try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r)S=Object.assign(fresh(),r)}catch(e){}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function streak(){const t=new Date(),today=dstr(t);if(S.last===today)return;const y=new Date(t);y.setDate(t.getDate()-1);S.streak=S.last===dstr(y)?S.streak+1:1;S.last=today;save()}
+
+let tt;
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2600)}
+function rankOf(x){let i=0;RANKS.forEach((r,k)=>{if(x>=r[0])i=k});return i}
+function award(n,why){const before=rankOf(S.xp);const bb=BADGES.filter(b=>b[2](S)).length;S.xp=Math.max(0,S.xp+n);save();hud();if(n>0)toast('+'+n+' XP · '+why);const after=rankOf(S.xp);if(after>before)setTimeout(()=>toast('Promoted: '+RANKS[after][1]+'!'),2800);const ba=BADGES.filter(b=>b[2](S)).length;if(ba>bb)setTimeout(()=>toast('New badge unlocked!'),after>before?5600:2800)}
+
+function hud(){const i=rankOf(S.xp),r=RANKS[i],n=RANKS[i+1];$('#rname').textContent=r[1];$('#rnext').textContent=n?(n[0]-S.xp)+' XP to '+n[1]:'Top rank reached';$('#rbar').style.width=(n?Math.round((S.xp-r[0])/(n[0]-r[0])*100):100)+'%';$('#sxp').textContent=S.xp;$('#sdone').textContent=MIDS.filter(m=>S.done[m]).length;$('#sbug').textContent=Object.keys(S.bugs).length;$('#sstreak').textContent=S.streak}
+
+function copy(text,btn){const ok=()=>{const o=btn.textContent;btn.textContent='Copied: paste it in the chat';setTimeout(()=>btn.textContent=o,2500)};try{navigator.clipboard.writeText(text).then(ok,()=>toast('Copy blocked: '+text))}catch(e){toast(text)}}
+
+function missions(){let first=true;$('#mlist').innerHTML=M.map(s=>'<div class="stage"><h3>'+esc(s[0])+'</h3><span>'+esc(s[1])+'</span></div><div class="grid">'+s[2].map(x=>{const id='m'+x[0],d=!!S.done[id];const lock=!d&&!first;if(!d)first=false;const cap=String(x[0]).startsWith('C');const xp=cap?200:50;const lab=cap?x[1].split(':')[0]:'Lab '+x[0];return '<div class="card m'+(d?' done':'')+(lock?' lock':'')+'"><div class="top"><span class="tag">'+esc(lab)+'</span><span>'+(d?'<span class="okk">Done</span>':xp+' XP')+'</span></div><h3>'+esc(cap?x[1].split(': ')[1]:x[1])+'</h3><p>'+esc(x[2])+'</p><div class="act">'+(lock?'<span style="color:var(--dim);font-size:14px">Locked: finish the mission before</span>':'<button class="pri" data-done="'+id+'">'+(d?'Undo':'Mark done')+'</button><button data-tk="'+esc(lab)+'|'+esc(x[1])+'">Copy ticket request</button>'+(cap?'':'<button data-bf="'+esc(lab)+'|'+esc(x[1])+'">Request a broken network</button>'))+'</div></div>'}).join('')+'</div>').join('')}
+$('#mlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.done){const id=b.dataset.done,cap=id.startsWith('mC'),xp=cap?200:50;if(S.done[id]){delete S.done[id];award(-xp,'')}else{S.done[id]=true;award(xp,'Mission complete')}missions();badges()}else if(b.dataset.tk){const [l,t]=b.dataset.tk.split('|');copy('Boss, I’m ready for my next job: '+l+' ('+t+'). Send me the trouble ticket in story mode, and stay in character as my manager at Kalwe Copper Works.',b)}else if(b.dataset.bf){const [l,t]=b.dataset.bf.split('|');copy('Give me a break-and-fix challenge for '+l+' ('+t+'): describe a small Packet Tracer network with the exact broken configuration I should build, the symptom users report, and a time limit. Don’t tell me the fault.',b)}});
+
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const shuf=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=rnd(i+1);[b[i],b[j]]=[b[j],b[i]]}return b};
+const ip=n=>[n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join('.');
+function subQ(){const p=17+rnd(14);const a=((10+rnd(200))<<24>>>0)+(rnd(256)<<16)+(rnd(256)<<8)+rnd(256);const mask=(0xFFFFFFFF<<(32-p))>>>0;const net=(a&mask)>>>0,bc=(net|(~mask>>>0))>>>0;const t=pick(['net','bc','hosts','mask']);const q={net:'Network address of',bc:'Broadcast address of',hosts:'Usable hosts in the subnet of',mask:'Subnet mask for'}[t];const ans={net:ip(net),bc:ip(bc),hosts:String(2**(32-p)-2),mask:ip(mask)}[t];return{q:q+' <code>'+ip(a>>>0)+'/'+p+'</code>?',ans}}
+function modeQ(){const c=pick(CMDS);return{q:'Where do you type <code>'+esc(c[0])+'</code>?',ch:MODES,ans:MODES[c[1]]}}
+function portQ(){const p=pick(PORTS);const others=shuf(PORTS.filter(x=>x[1]!==p[1])).slice(0,3).map(x=>x[1]);return{q:'Which port does <code>'+esc(p[0])+'</code> use?',ch:shuf([p[1],...others]),ans:p[1]}}
+const GAMES={sub:['Subnet sprint','Network, broadcast, mask or host count for a random address. Type the answer.',subQ],mode:['Mode detective','A command appears: pick the IOS mode where you type it.',modeQ],port:['Port match','A protocol appears: pick its port number.',portQ]};
+function arcade(){$('#glist').innerHTML=Object.entries(GAMES).map(([k,g])=>'<div class="card g"><h3>'+g[0]+'</h3><p>'+g[1]+'</p><div class="best">Best score: '+S.hi[k]+'</div><button class="pri" data-g="'+k+'">Play 60 seconds</button></div>').join('')}
+let G=null;
+function next(){const q=G.gen();G.cur=q;$('#gq').innerHTML=q.q;if(q.ch){$('#gin').innerHTML='<div class="ch">'+q.ch.map(c=>'<button data-a="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div>'}else{$('#gin').innerHTML='<form class="ans" id="gf"><input id="ga" autocomplete="off" aria-label="Your answer"><button class="pri">Check</button></form>';$('#ga').focus()}}
+function answer(v){if(!G||G.over)return;const ok=v.trim().replace(/\s+/g,'')===G.cur.ans;if(ok){G.score++;$('#gscore').textContent=G.score;$('#gfb').innerHTML='<span class="okk">Correct</span>'}else $('#gfb').innerHTML='<span style="color:var(--bad)">No: the answer was '+esc(G.cur.ans)+'</span>';next()}
+function start(k){if(G&&G.int)clearInterval(G.int);G={k,gen:GAMES[k][2],score:0,t:60};$('#play').hidden=false;$('#gname').textContent=GAMES[k][0];$('#gscore').textContent=0;$('#gfb').textContent='';$('#gtime').textContent='60s';$('#gbar').style.width='100%';next();$('#play').scrollIntoView({block:'nearest'});G.int=setInterval(()=>{G.t--;$('#gtime').textContent=G.t+'s';$('#gbar').style.width=(G.t/60*100)+'%';if(G.t<=0)end()},1000)}
+function end(){clearInterval(G.int);G.over=true;S.games++;let xp=G.score*2,msg='Time! Score '+G.score+'.';if(G.score>S.hi[G.k]){S.hi[G.k]=G.score;xp+=10;msg+=' New best score!'}$('#gq').textContent=msg;$('#gin').innerHTML='<button class="pri" data-g="'+G.k+'">Play again</button>';$('#gfb').textContent='';award(xp,GAMES[G.k][0]);arcade();badges()}
+$('#arcade').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g)start(b.dataset.g);else if(b.dataset.a!==undefined)answer(b.dataset.a)});
+$('#arcade').addEventListener('submit',e=>{e.preventDefault();answer($('#ga').value)});
+
+function bugList(){$('#blist').innerHTML=BUGS.map((b,i)=>'<button data-b="'+i+'" class="'+(S.bugs[i]?'fixed':'')+'"><b>'+esc(b[0])+'</b><small>'+esc(b[1])+(S.bugs[i]?' · fixed':' · 15 XP')+'</small></button>').join('')}
+function bugOpen(i){const b=BUGS[i];const v=$('#bview');v.hidden=false;v.dataset.i=i;v.dataset.solved='';v.innerHTML='<h3 style="font-size:24px">'+esc(b[0])+'</h3><p style="color:var(--dim);margin:4px 0 12px">'+esc(b[1])+'</p><div class="sym"><b>Symptom:</b> '+esc(b[2])+'</div><div class="cfg">'+b[3].map((l,k)=>'<button data-l="'+k+'">'+esc(l)+'</button>').join('')+'</div><div class="fb" id="bfb" aria-live="polite">Click the wrong line.</div>';v.scrollIntoView({block:'nearest'})}
+$('#blist').addEventListener('click',e=>{const b=e.target.closest('button');if(b)bugOpen(+b.dataset.b)});
+$('#bview').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b)return;const v=$('#bview');if(v.dataset.solved)return;const i=+v.dataset.i,bug=BUGS[i],k=+b.dataset.l;if(k===bug[4]){b.classList.add('hit');v.dataset.solved='1';$('#bfb').innerHTML='<span class="okk">Found it.</span> '+esc(bug[5]);if(!S.bugs[i]){S.bugs[i]=1;award(15,'Bug fixed');bugList();badges()}}else{b.classList.add('miss');$('#bfb').innerHTML='<span style="color:var(--bad)">Not this one.</span> Read the symptom again and keep looking.'}});
+
+function badges(){$('#dlist').innerHTML=BADGES.map(b=>{const on=b[2](S);return '<div class="card bd'+(on?'':' off')+'"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 3l17 10v18L22 41 5 31V13z" fill="'+(on?'#e0803f':'#24443a')+'"/><circle cx="22" cy="22" r="8" fill="'+(on?'#ffe1c4':'#11261f')+'"/></svg><div><h3>'+esc(b[0])+'</h3><p>'+esc(b[1])+'</p></div></div>'}).join('');const r=rankOf(S.xp);$('#rlist').innerHTML=RANKS.map((x,i)=>'<span class="'+(i<=r?'on':'')+'">'+esc(x[1])+' · '+x[0]+' XP</span>').join('')}
+let rc=0;$('#reset').addEventListener('click',()=>{if(!rc){rc=1;$('#rconf').textContent='Click again to erase everything.';setTimeout(()=>{rc=0;$('#rconf').textContent=''},4000);return}rc=0;S=fresh();streak();save();all();$('#rconf').textContent='Progress reset.'});
+
+function route(){const h=(location.hash||'#missions').slice(1);const v=['missions','arcade','bughunt','badges'].includes(h)?h:'missions';document.querySelectorAll('main section, section').forEach(s=>s.hidden=s.id!==v);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
+window.addEventListener('hashchange',route);
+
+const leds=$('#leds');let lh='';for(let r=0;r<8;r++){lh+='<rect x="16" y="'+(16+r*21)+'" width="118" height="15" rx="3" fill="#1e302b"/>';for(let c=0;c<6;c++)lh+='<circle class="led" cx="'+(28+c*9)+'" cy="'+(23.5+r*21)+'" r="2.6" fill="'+(Math.random()<.75?'#5fd39a':'#e0803f')+'"/>'}leds.innerHTML=lh;
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){setInterval(()=>{const l=document.querySelectorAll('.led');for(let i=0;i<4;i++){const e=l[rnd(l.length)];e.setAttribute('opacity',e.getAttribute('opacity')==='0.2'?'1':'0.2')}},400)}
+
+function all(){hud();missions();arcade();bugList();badges();route()}
+function boot(d){load(d);streak();all()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
+}
+</script>
+</body>
+</html>
