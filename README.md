@@ -10,3 +10,9 @@ A CCNA 200-301 practice game. You play the new network engineer at Kalwe Copper 
 Play it here: https://mrsolution03.github.io/netops-quest/
 
 Progress is saved in your browser (localStorage), so it stays on the device you play on.
+
+## NetOps Academy (lessons)
+
+`learn.html` teaches every lab in simple English: the concept, a diagram, exercises with explanations, the Packet Tracer tasks and a hidden answer key. It shares XP with the game.
+
+Live: https://mrsolution03.github.io/netops-quest/learn.html

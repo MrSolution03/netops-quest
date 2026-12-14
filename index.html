@@ -84,7 +84,7 @@ nav a.on{background:var(--cu);border-color:var(--cu);color:#1b0d03;font-weight:7
    </g>
   </svg>
  </div>
- <div class="wrap"><nav id="nav"><a href="#missions">Missions</a><a href="#arcade">Arcade</a><a href="#bughunt">Bug hunt</a><a href="#badges">Badges</a></nav></div>
+ <div class="wrap"><nav id="nav"><a href="#missions">Missions</a><a href="#arcade">Arcade</a><a href="#bughunt">Bug hunt</a><a href="#badges">Badges</a><a href="learn.html">Lessons</a></nav></div>
 </header>
 
 <style>
@@ -110,7 +110,7 @@ section[hidden]{display:none}
 .note{color:var(--dim);font-size:14px;margin-top:14px}
 </style>
 <section id="missions" class="wrap">
- <div class="sec-h"><div><h2>Mission board</h2><p>Each mission is one lab from your lab book. Do it in Packet Tracer, paste your work in the chat, and mark it done once Claude has corrected it. Want the story version? Copy a ticket request and paste it in the chat: your boss will send you the job.</p></div></div>
+ <div class="sec-h"><div><h2>Mission board</h2><p>Each mission is one lab. Study it first in Lessons, do it in Packet Tracer, paste your work in the chat, and mark it done once Claude has corrected it. Want the story version? Copy a ticket request and paste it in the chat: your boss will send you the job.</p></div></div>
  <div id="mlist"></div>
  <p class="note">Your progress is saved in this browser only. Missions unlock in order, so finish the previous mission first.</p>
 </section>
@@ -259,7 +259,9 @@ const BADGES=[
 ['Exam ready','Pass Capstone 3',s=>s.done.mC3],
 ['On fire','Keep a 3-day streak',s=>s.streak>=3],
 ['Habit','Keep a 7-day streak',s=>s.streak>=7],
-['Arcade regular','Play 20 arcade rounds',s=>s.games>=20]
+['Arcade regular','Play 20 arcade rounds',s=>s.games>=20],
+['Scholar','Study 10 lessons in NetOps Academy',s=>Object.keys(s.read||{}).length>=10],
+['Quiz master','Get 60 lesson exercises right',s=>Object.keys(s.qok||{}).length>=60]
 ];
 
 let S;
@@ -272,13 +274,14 @@ function streak(){const t=new Date(),today=dstr(t);if(S.last===today)return;cons
 let tt;
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2600)}
 function rankOf(x){let i=0;RANKS.forEach((r,k)=>{if(x>=r[0])i=k});return i}
-function award(n,why){const before=rankOf(S.xp);const bb=BADGES.filter(b=>b[2](S)).length;S.xp=Math.max(0,S.xp+n);save();hud();if(n>0)toast('+'+n+' XP · '+why);const after=rankOf(S.xp);if(after>before)setTimeout(()=>toast('Promoted: '+RANKS[after][1]+'!'),2800);const ba=BADGES.filter(b=>b[2](S)).length;if(ba>bb)setTimeout(()=>toast('New badge unlocked!'),after>before?5600:2800)}
+function sync(){try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r){S.xp=r.xp??S.xp;S.read=r.read||S.read||{};S.qok=r.qok||S.qok||{}}}catch(e){}}
+function award(n,why){sync();const before=rankOf(S.xp);const bb=BADGES.filter(b=>b[2](S)).length;S.xp=Math.max(0,S.xp+n);save();hud();if(n>0)toast('+'+n+' XP · '+why);const after=rankOf(S.xp);if(after>before)setTimeout(()=>toast('Promoted: '+RANKS[after][1]+'!'),2800);const ba=BADGES.filter(b=>b[2](S)).length;if(ba>bb)setTimeout(()=>toast('New badge unlocked!'),after>before?5600:2800)}
 
 function hud(){const i=rankOf(S.xp),r=RANKS[i],n=RANKS[i+1];$('#rname').textContent=r[1];$('#rnext').textContent=n?(n[0]-S.xp)+' XP to '+n[1]:'Top rank reached';$('#rbar').style.width=(n?Math.round((S.xp-r[0])/(n[0]-r[0])*100):100)+'%';$('#sxp').textContent=S.xp;$('#sdone').textContent=MIDS.filter(m=>S.done[m]).length;$('#sbug').textContent=Object.keys(S.bugs).length;$('#sstreak').textContent=S.streak}
 
 function copy(text,btn){const ok=()=>{const o=btn.textContent;btn.textContent='Copied: paste it in the chat';setTimeout(()=>btn.textContent=o,2500)};try{navigator.clipboard.writeText(text).then(ok,()=>toast('Copy blocked: '+text))}catch(e){toast(text)}}
 
-function missions(){let first=true;$('#mlist').innerHTML=M.map(s=>'<div class="stage"><h3>'+esc(s[0])+'</h3><span>'+esc(s[1])+'</span></div><div class="grid">'+s[2].map(x=>{const id='m'+x[0],d=!!S.done[id];const lock=!d&&!first;if(!d)first=false;const cap=String(x[0]).startsWith('C');const xp=cap?200:50;const lab=cap?x[1].split(':')[0]:'Lab '+x[0];return '<div class="card m'+(d?' done':'')+(lock?' lock':'')+'"><div class="top"><span class="tag">'+esc(lab)+'</span><span>'+(d?'<span class="okk">Done</span>':xp+' XP')+'</span></div><h3>'+esc(cap?x[1].split(': ')[1]:x[1])+'</h3><p>'+esc(x[2])+'</p><div class="act">'+(lock?'<span style="color:var(--dim);font-size:14px">Locked: finish the mission before</span>':'<button class="pri" data-done="'+id+'">'+(d?'Undo':'Mark done')+'</button><button data-tk="'+esc(lab)+'|'+esc(x[1])+'">Copy ticket request</button>'+(cap?'':'<button data-bf="'+esc(lab)+'|'+esc(x[1])+'">Request a broken network</button>'))+'</div></div>'}).join('')+'</div>').join('')}
+function missions(){let first=true;$('#mlist').innerHTML=M.map(s=>'<div class="stage"><h3>'+esc(s[0])+'</h3><span>'+esc(s[1])+'</span></div><div class="grid">'+s[2].map(x=>{const id='m'+x[0],d=!!S.done[id];const lock=!d&&!first;if(!d)first=false;const cap=String(x[0]).startsWith('C');const xp=cap?200:50;const lab=cap?x[1].split(':')[0]:'Lab '+x[0];return '<div class="card m'+(d?' done':'')+(lock?' lock':'')+'"><div class="top"><span class="tag">'+esc(lab)+'</span><span>'+(d?'<span class="okk">Done</span>':xp+' XP')+'</span></div><h3>'+esc(cap?x[1].split(': ')[1]:x[1])+'</h3><p>'+esc(x[2])+'</p><div class="act">'+(lock?'<span style="color:var(--dim);font-size:14px">Locked: finish the mission before</span>':'<a href="learn.html#'+(cap?'capstones':'lab-'+x[0])+'" style="display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;color:var(--cu2);text-decoration:none;font-size:14px">Study the lesson</a><button class="pri" data-done="'+id+'">'+(d?'Undo':'Mark done')+'</button><button data-tk="'+esc(lab)+'|'+esc(x[1])+'">Copy ticket request</button>'+(cap?'':'<button data-bf="'+esc(lab)+'|'+esc(x[1])+'">Request a broken network</button>'))+'</div></div>'}).join('')+'</div>').join('')}
 $('#mlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.done){const id=b.dataset.done,cap=id.startsWith('mC'),xp=cap?200:50;if(S.done[id]){delete S.done[id];award(-xp,'')}else{S.done[id]=true;award(xp,'Mission complete')}missions();badges()}else if(b.dataset.tk){const [l,t]=b.dataset.tk.split('|');copy('Boss, I’m ready for my next job: '+l+' ('+t+'). Send me the trouble ticket in story mode, and stay in character as my manager at Kalwe Copper Works.',b)}else if(b.dataset.bf){const [l,t]=b.dataset.bf.split('|');copy('Give me a break-and-fix challenge for '+l+' ('+t+'): describe a small Packet Tracer network with the exact broken configuration I should build, the symptom users report, and a time limit. Don’t tell me the fault.',b)}});
 
 const rnd=n=>Math.floor(Math.random()*n);
@@ -308,6 +311,7 @@ let rc=0;$('#reset').addEventListener('click',()=>{if(!rc){rc=1;$('#rconf').text
 
 function route(){const h=(location.hash||'#missions').slice(1);const v=['missions','arcade','bughunt','badges'].includes(h)?h:'missions';document.querySelectorAll('main section, section').forEach(s=>s.hidden=s.id!==v);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
 window.addEventListener('hashchange',route);
+window.addEventListener('storage',()=>{sync();hud();badges()});
 
 const leds=$('#leds');let lh='';for(let r=0;r<8;r++){lh+='<rect x="16" y="'+(16+r*21)+'" width="118" height="15" rx="3" fill="#1e302b"/>';for(let c=0;c<6;c++)lh+='<circle class="led" cx="'+(28+c*9)+'" cy="'+(23.5+r*21)+'" r="2.6" fill="'+(Math.random()<.75?'#5fd39a':'#e0803f')+'"/>'}leds.innerHTML=lh;
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){setInterval(()=>{const l=document.querySelectorAll('.led');for(let i=0;i<4;i++){const e=l[rnd(l.length)];e.setAttribute('opacity',e.getAttribute('opacity')==='0.2'?'1':'0.2')}},400)}
