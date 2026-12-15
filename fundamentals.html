@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Fundamentals · NetOps Academy</title>
+<meta name="claude:search" content="Animated beginner lessons on CCNA network fundamentals: OSI and TCP/IP models, encapsulation, network devices, cables, switching, IPv4 and subnetting, ARP, routing, TCP and UDP, DHCP and DNS, NAT, IPv6, architectures, wireless and virtualization. Step-by-step animations, key words, exercises and XP shared with NetOps Quest. Dark control-room look with copper accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1a17;--panel:#11261f;--line:#24443a;--ink:#eaf4ef;--dim:#9fbcb1;--cu:#e0803f;--cu2:#ffb27a;--ok:#5fd39a;--bad:#ff6b6b;--blue:#6fb6ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.1;margin:0}
+a{color:var(--cu2)}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 16px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid var(--cu2);outline-offset:2px}
+.pri{background:var(--cu);border-color:var(--cu);color:#1b0d03;font-weight:700}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{background:#07110e;border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:.88em;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:linear-gradient(180deg,#132e26,#0b1a17);border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:14px}
+.brand{font-family:"Chakra Petch";font-size:22px;color:var(--ink);text-decoration:none}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links a{color:var(--ink);text-decoration:none;padding:10px 16px;border-radius:99px;border:1px solid var(--line);min-height:44px;display:inline-flex;align-items:center}
+.links a.on{background:var(--cu);border-color:var(--cu);color:#1b0d03;font-weight:700}
+.me{color:var(--dim);font-size:15px}.me b{color:var(--ink);font-family:"Chakra Petch";font-size:18px}
+.hero{padding-block:26px 34px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:26px;align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px)}
+.hero p{color:var(--dim);max-width:62ch;margin:12px 0 0}
+.prog{margin-top:18px;max-width:520px}.prog .bar{height:14px;background:#0a1512;border-radius:99px;overflow:hidden;border:1px solid var(--line);margin-top:6px}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cu),var(--cu2));transition:width .6s}
+.hero svg{width:100%;height:auto}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:190px}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding-block:24px 50px}
+.lc{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:120px}
+.lc:hover{border-color:var(--cu)}
+.lc small{color:var(--cu2);font-weight:700}.lc b{font-size:18px;line-height:1.25}
+.lc span{margin-top:auto;color:var(--dim);font-size:14px}
+.lc.ok{border-color:#2f7a58;background:#122d25}.lc.ok span{color:var(--ok)}
+</style>
+<header>
+ <div class="wrap top">
+  <a class="brand" href="#home">NetOps Academy</a>
+  <nav class="links"><a href="#home" class="on">Fundamentals</a><a href="learn.html">Lab lessons</a><a href="index.html">NetOps Quest</a></nav>
+  <div class="me"><span id="rank"></span> · <b id="xp">0</b> XP</div>
+ </div>
+ <div class="wrap hero" id="hero">
+  <div>
+   <h1>Network fundamentals, animated</h1>
+   <p>Start here, before the labs. Each lesson explains one basic idea in simple words, then shows it moving step by step: frames crossing a switch, packets crossing a router, bits turning into addresses. Press Play, or go one step at a time. Then answer the exercises.</p>
+   <div class="prog"><span id="ptext" style="color:var(--dim);font-size:15px"></span><div class="bar"><i id="pbar"></i></div></div>
+  </div>
+  <svg viewBox="0 0 460 230" role="img" aria-label="Two computers and a router with a data packet travelling between them">
+   <path d="M70 150 H230 H390" stroke="#4d6a60" stroke-width="4"/>
+   <g fill="#11261f" stroke="#9fbcb1" stroke-width="3"><rect x="34" y="112" width="72" height="50" rx="5"/><rect x="354" y="112" width="72" height="50" rx="5"/><ellipse cx="230" cy="150" rx="40" ry="24"/></g>
+   <path d="M210 150h40M230 136v28" stroke="#e0803f" stroke-width="3"/>
+   <g transform="translate(0 150)"><rect width="60" height="24" rx="6" fill="#e0803f" y="-58"><animate attributeName="x" values="70;330" dur="3s" repeatCount="indefinite"/></rect></g>
+   <text x="230" y="205" text-anchor="middle" fill="#9fbcb1" font-size="15" font-family="Inter">bits → frames → packets</text>
+  </svg>
+ </div>
+</header>
+
+<style>
+#view{max-width:920px;margin:0 auto;padding:26px max(16px,4vw) 60px}
+#view h2{font-size:clamp(30px,4.5vw,44px);margin:6px 0 14px}
+#view p,#view li{max-width:72ch}
+h3.sub{font-size:23px;color:var(--cu2);margin:30px 0 12px;padding-top:14px;border-top:1px solid var(--line)}
+.kw{display:grid;grid-template-columns:minmax(120px,max-content) minmax(0,1fr);gap:6px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.kw dt{font-weight:700;color:var(--cu2)}.kw dd{margin:0}
+@media(max-width:560px){.kw{grid-template-columns:minmax(0,1fr)}.kw dd{margin-bottom:8px}}
+.player{background:#081411;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.stage{padding:10px;min-height:250px}
+.stage svg{width:100%;height:auto;display:block}
+.stage{overflow-x:auto}@media(max-width:600px){.stage svg{min-width:620px}}
+.cap{max-width:none!important;margin:0;padding:14px 18px;border-top:1px solid var(--line);background:var(--panel);min-height:84px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.ctl .n{margin-left:auto;color:var(--dim);font-size:15px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}.dots i{width:10px;height:10px;border-radius:50%;background:#24443a}.dots i.on{background:var(--cu)}
+.tbw{overflow-x:auto;margin-top:8px}
+.tbw table,.ht table{border-collapse:collapse;font-size:15px;min-width:100%}
+.tbw th,.tbw td,.ht th,.ht td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.tbw th,.ht th{background:#163229}
+tr.new td{background:#3a2412;animation:pop .5s}
+.tbt{font-weight:700;color:var(--cu2);font-size:15px;margin-bottom:4px}
+.pop{animation:pop .55s both}
+.pop2{animation:pop .55s .25s both}.pop3{animation:pop .55s .5s both}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.glow{fill:#e0803f33;stroke:#e0803f;stroke-width:3;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{stroke-opacity:.3}}
+.draw{stroke-dasharray:900;stroke-dashoffset:900;animation:drw .9s forwards}
+@keyframes drw{to{stroke-dashoffset:0}}
+.fade{animation:pop .6s .5s both}
+/* html stage pieces */
+.ht{color:var(--ink);font-size:16px}
+.ipbig{font:600 clamp(34px,7vw,64px)/1.1 "JetBrains Mono",monospace;text-align:center;padding:40px 0;letter-spacing:.02em}
+.ipbig em{font-style:normal;color:var(--cu2)}
+.bits{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:4px;margin:10px 0}
+.bits i{font-style:normal;font-size:26px;color:var(--dim);padding:0 2px}
+.oct{text-align:center}.oct b{display:block;font:600 22px "JetBrains Mono",monospace;margin-bottom:4px}
+.oct div{display:flex;gap:1px}
+.oct span{display:inline-grid;place-items:center;width:clamp(13px,2.1vw,20px);height:30px;border-radius:4px;background:#163229;font:600 15px "JetBrains Mono",monospace}
+.oct span.n{background:#e0803f;color:#1b0d03}.oct span.h{background:#1d5a40}.oct span.b{background:#6fb6ff;color:#06203a}
+.brow{display:flex;justify-content:center;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--dim)}
+.brow .lab{min-width:90px;text-align:right;font-weight:700;color:var(--ink)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:14px;color:var(--dim);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.pv{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;max-width:560px;margin:30px auto;text-align:center;font:600 16px "JetBrains Mono",monospace}
+.pv div{background:#163229;border-radius:6px;padding:8px 0}.pv .on{background:#e0803f;color:#1b0d03}
+.pv small{display:block;color:var(--dim);font-weight:400}
+.pv .on small{color:#3b1b04}
+.big{font:600 28px "JetBrains Mono",monospace;text-align:center;margin:14px 0}
+.osi{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:repeat(7,auto);gap:5px;max-width:700px;margin:0 auto}
+.osi>div{background:#163229;border-radius:8px;padding:7px 12px;display:flex;flex-direction:column;justify-content:center;transition:background .4s,transform .4s}
+.osi b{font-size:15px}.osi small{color:var(--dim);font-size:13px;line-height:1.3}
+.osi .on{background:#e0803f;color:#1b0d03;transform:scale(1.02)}.osi .on small{color:#3b1b04}
+.osi .tcp{background:#122a35}.osi .tcp.on{background:#6fb6ff;color:#06203a}.osi .tcp.on small{color:#0b2c4d}
+.pdu{display:flex;justify-content:center;flex-wrap:wrap;gap:3px;margin:46px 0 16px}
+.pdu div{padding:14px 12px;border-radius:8px;font-weight:700;font-size:15px;text-align:center;line-height:1.25}
+.pdu small{display:block;font-weight:400;font-size:12px}
+.pdu .D{background:#d7e6df;color:#10201b;min-width:110px}.pdu .T{background:#6fb6ff;color:#06203a}.pdu .I{background:#e0803f;color:#1b0d03}.pdu .E,.pdu .F{background:#5fd39a;color:#06281a}
+.pduname{text-align:center;font:600 22px "Chakra Petch";color:var(--cu2)}
+.wire{font:600 22px "JetBrains Mono",monospace;text-align:center;letter-spacing:.15em;color:var(--ok);margin:60px 0 20px;overflow:hidden;white-space:nowrap}
+.wire span{display:inline-block;animation:slide 2.5s linear infinite}
+@keyframes slide{from{transform:translateX(-30%)}to{transform:translateX(30%)}}
+.term{background:#050b09;border:1px solid var(--line);border-radius:12px;padding:14px;font:14px/1.55 "JetBrains Mono",monospace;overflow-x:auto;white-space:pre;min-height:230px}
+.term div.hl{background:#3a2412;color:#ffd2ad;border-radius:4px}
+.term .c{color:var(--ok)}
+.v6{font:600 clamp(16px,3vw,26px) "JetBrains Mono",monospace;text-align:center;margin:20px 0;overflow-wrap:anywhere}
+.v6 .z{color:#55776b}.v6 .k{color:var(--cu2)}.v6 .s{color:var(--blue)}
+.stack{display:flex;flex-direction:column;gap:6px;max-width:620px;margin:10px auto}
+.stack .row{display:flex;gap:6px}
+.stack .row>div{flex:1;border-radius:8px;padding:10px;text-align:center;font-weight:700;font-size:15px}
+.stack small{display:block;font-weight:400;font-size:12px}
+.c1{background:#d7e6df;color:#10201b}.c2{background:#6fb6ff;color:#06203a}.c3{background:#e0803f;color:#1b0d03}.c4{background:#5fd39a;color:#06281a}.c5{background:#4d6a60;color:#eaf4ef}.c6{background:#b48cff;color:#1d0b3d}
+.qc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.qc p{margin:0 0 10px;font-weight:600}
+.qo{display:grid;gap:8px}.qo button{text-align:left}
+.qo button.right{background:#1d5a40;border-color:var(--ok)}.qo button.wrong{background:#5a1d1d;border-color:var(--bad)}
+.qe{margin-top:10px;color:#cfe2da;font-size:15px}
+.endbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
+.endbar a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--cu);color:#1b0d03;font-weight:700;padding:12px 20px;border-radius:12px;box-shadow:0 8px 30px #0008;opacity:0;pointer-events:none;transition:opacity .3s;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px;padding-block:20px}
+</style>
+<main>
+ <section class="wrap" id="home"><div class="grid" id="cards"></div></section>
+ <div id="view" hidden></div>
+</main>
+<footer class="wrap">Covers the "Network Fundamentals" domain of the Cisco CCNA 200-301 v1.1 exam. Progress is saved in this browser and shared with the lab lessons and NetOps Quest.</footer>
+<div id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- helpers that build animation frames ---------- */
+const bin=n=>n.toString(2).padStart(8,'0');
+function bits(ip,pre,o={}){let i=0;return '<div class="bits'+(o.c||'')+'">'+ip.split('.').map(Number).map(v=>'<div class="oct"><b>'+v+'</b><div>'+[...bin(v)].map(c=>{const k=i++;let cl='';if(pre!=null){cl=k<pre?(o.from!=null&&k>=o.from?'b':'n'):'h'}return '<span class="'+cl+'">'+c+'</span>'}).join('')+'</div></div>').join('<i>.</i>')+'</div>'}
+const row=(lab,html)=>'<div class="brow"><span class="lab">'+lab+'</span>'+html+'</div>';
+const leg=(...a)=>'<div class="legend">'+a.map(([t,c])=>'<span style="--c:'+c+'">'+t+'</span>').join('')+'</div>';
+function pv(n){return '<div class="pv pop">'+[128,64,32,16,8,4,2,1].map(v=>{const on=n&v;return '<div class="'+(on?'on':'')+'">'+(on?1:0)+'<small>'+v+'</small></div>'}).join('')+'</div>'}
+const OSI=[[7,'Application','Network services for programs: HTTP, DNS, DHCP, SSH'],[6,'Presentation','Data format, encryption, compression'],[5,'Session','Starts, keeps and ends conversations'],[4,'Transport','Segments, port numbers · TCP / UDP'],[3,'Network','IP addresses, paths between networks · routers'],[2,'Data Link','MAC addresses, frames in the LAN · switches'],[1,'Physical','Bits as electricity, light or radio · cables']];
+function osi(k){const tc=[['Application',1,3,[7,6,5]],['Transport',4,1,[4]],['Internet',5,1,[3]],['Link (Network Access)',6,2,[2,1]]];return '<div class="osi">'+OSI.map((l,i)=>'<div class="'+(k===l[0]?'on':'')+'" style="grid-row:'+(i+1)+'"><b>'+l[0]+'. '+l[1]+'</b><small>'+l[2]+'</small></div>').join('')+tc.map(t=>'<div class="tcp '+(t[3].includes(k)?'on':'')+'" style="grid-column:2;grid-row:'+t[1]+' / span '+t[2]+'"><b>'+t[0]+'</b><small>TCP/IP model</small></div>').join('')+'</div>'}
+const PB={D:['Data','web page request'],T:['TCP header','ports 50123 → 443'],I:['IP header','192.168.1.10 → 203.0.113.80'],E:['Ethernet header','MAC addresses'],F:['FCS','error check']};
+function pdu(keys,name,nw){return '<div class="pdu">'+keys.split('').map(k=>'<div class="'+k+(k===nw?' pop':'')+'">'+PB[k][0]+'<small>'+PB[k][1]+'</small></div>').join('')+'</div><div class="pduname">'+name+'</div>'}
+function term(lines,n,hi=[]){return '<div class="term">'+lines.slice(0,n).map((l,i)=>'<div class="'+(hi.includes(i)?'hl ':'')+(i===n-1?'pop':'')+'">'+(l||' ')+'</div>').join('')+'</div>'}
+function chans(only){const X=c=>70+(c-1)*58;let s='<svg viewBox="0 0 800 300" role="img" aria-label="Wi-Fi channels 1 to 11 in 2.4 GHz, overlapping curves">';s+='<path d="M20 240H780" stroke="#4d6a60" stroke-width="2"/>';for(let c=1;c<=11;c++){const on=!only||only.includes(c),x=X(c);s+='<path d="M'+(x-128)+' 240 Q'+x+' '+(on&&only?30:90)+' '+(x+128)+' 240" fill="'+(on&&only?'#e0803f33':'none')+'" stroke="'+(on?(only?'#e0803f':'#9fbcb1'):'#24443a')+'" stroke-width="'+(on&&only?4:2)+'" class="'+(on&&only?'draw':'')+'"/><text x="'+x+'" y="266" text-anchor="middle" fill="'+(on?'#eaf4ef':'#55776b')+'" font-size="15" font-family="Inter">'+c+'</text>'}s+='<text x="400" y="292" text-anchor="middle" fill="#9fbcb1" font-size="14" font-family="Inter">2.4 GHz channel number (each channel is about 22 MHz wide, centres 5 MHz apart)</text></svg>';return s}
+function stk(rows){return '<div class="stack">'+rows.map((r,i)=>'<div class="row pop" style="animation-delay:'+(i*.12)+'s">'+r.map(([t,c,s])=>'<div class="'+c+'">'+t+(s?'<small>'+s+'</small>':'')+'</div>').join('')+'</div>').join('')+'</div>'}
+const tb=(h,r,nw)=>'<div class="tbw"><table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+r.map((x,i)=>'<tr class="'+(nw!=null&&(nw===i||(Array.isArray(nw)&&nw.includes(i)))?'new':'')+'">'+x.map(y=>'<td>'+y+'</td>').join('')+'</tr>').join('')+'</table></div>';
+
+/* ---------- the lessons ---------- */
+const L=[
+{t:`The OSI and TCP/IP models`,k:'html',
+ intro:`<p>A <strong>network</strong> is two or more devices connected so they can share data. Devices come from many companies, so engineers agreed to split the job of sending data into <strong>layers</strong>. Each layer has one job and only works with the layer just above and just below it.</p><p>There are two models. The <strong>OSI model</strong> has 7 layers; engineers use it to talk about problems ("this is a Layer 2 problem"). The <strong>TCP/IP model</strong> has 4 layers; it is what the Internet really uses. A trick to remember OSI from the top: <em>All People Seem To Need Data Processing</em>.</p>`,
+ kw:[['Layer','One part of the job of sending data, with its own rules.'],['Protocol','A set of rules two devices agree on, like HTTP or IP.'],['PDU','Protocol Data Unit: the name of the data at a given layer (segment, packet, frame).']],
+ steps:[
+ {h:osi(0),s:`Both models side by side. Data is created at the top, by a program, and travels down to the cable at the bottom. At the receiver it travels back up.`},
+ {h:osi(7),s:`Layer 7, Application: the network services programs use. Your browser uses HTTP or HTTPS; DNS turns names into addresses; DHCP gives addresses; SSH gives remote access.`},
+ {h:osi(6),s:`Layer 6, Presentation: puts data in a format both sides understand. Encryption and compression are described here.`},
+ {h:osi(5),s:`Layer 5, Session: opens, keeps and closes the conversation between two programs.`},
+ {h:osi(4),s:`Layer 4, Transport: cuts data into pieces called segments and adds port numbers, so data reaches the right program. TCP is reliable; UDP is fast.`},
+ {h:osi(3),s:`Layer 3, Network: logical addresses (IP addresses) and choosing a path between different networks. Routers work here. The PDU is a packet.`},
+ {h:osi(2),s:`Layer 2, Data Link: delivery inside the local network using MAC addresses. Switches work here. The PDU is a frame.`},
+ {h:osi(1),s:`Layer 1, Physical: the bits themselves, as electrical signals on copper, light on fiber, or radio waves. Cables and connectors live here.`},
+ {h:osi(-1),s:`The TCP/IP model joins some OSI layers: Application = OSI 5 to 7, Transport = 4, Internet = 3, Link = 1 and 2. When you hear "Layer 3" in the CCNA, it means IP and routing.`}],
+ quiz:[[`Which OSI layer uses IP addresses?`,['Layer 2','Layer 3','Layer 4','Layer 7'],1,`The Network layer (Layer 3) handles IP addresses and routing.`],[`A switch that forwards frames using MAC addresses works at which layer?`,['Layer 1','Layer 2','Layer 3','Layer 4'],1,`MAC addresses and frames belong to the Data Link layer, Layer 2.`],[`Port numbers such as 80 and 443 belong to which layer?`,['Network','Data Link','Transport','Physical'],2,`The Transport layer uses ports to deliver data to the right program.`],[`The TCP/IP Application layer covers which OSI layers?`,['5, 6 and 7','1 and 2','3 and 4','Only 7'],0,`It joins Session, Presentation and Application.`]]},
+
+{t:`Encapsulation: wrapping data for the trip`,k:'html',
+ intro:`<p>When you send data, each layer adds its own information in front of it. This extra information is called a <strong>header</strong>. It is like putting a letter in an envelope, then putting the envelope in a box with a shipping label. This is <strong>encapsulation</strong>.</p><p>The receiver does the opposite and removes the headers one by one. That is <strong>de-encapsulation</strong>. The name of the data changes at each layer: Data → Segment → Packet → Frame → Bits.</p>`,
+ kw:[['Header','Extra information a layer adds in front of the data.'],['Trailer','Information added at the end. Ethernet adds the FCS.'],['FCS','Frame Check Sequence: a number the receiver uses to check the frame was not damaged.']],
+ steps:[
+ {h:pdu('D','Data','D'),s:`Your browser creates data: a request for a web page.`},
+ {h:pdu('TD','Segment','T'),s:`Transport layer: TCP adds a header with the source port (50123, chosen by the PC) and the destination port (443, HTTPS). Data + TCP header = segment.`},
+ {h:pdu('ITD','Packet','I'),s:`Network layer: an IP header is added with the source IP address and the destination IP address. Now it is a packet.`},
+ {h:pdu('EITDF','Frame','E'),s:`Data Link layer: an Ethernet header with source and destination MAC addresses goes in front, and the FCS goes at the end. Now it is a frame.`},
+ {h:'<div class="wire"><span>0101101001110010110100101101001</span></div><div class="pduname">Bits</div>',s:`Physical layer: the frame is sent as bits, ones and zeros, as electrical pulses on copper, light on fiber or radio on Wi-Fi.`},
+ {h:pdu('ITD','Packet (frame removed)'),s:`At the receiver: the FCS is checked. If it is wrong the frame is thrown away. If it is fine, the Ethernet header and trailer are removed.`},
+ {h:pdu('TD','Segment (IP header removed)'),s:`The IP header is checked: "this packet is for me". It is removed.`},
+ {h:pdu('D','Data delivered to the web server program'),s:`Port 443 in the TCP header tells the computer which program gets the data: the web server. Done.`}],
+ quiz:[[`What is the PDU called at Layer 3?`,['Frame','Segment','Packet','Bit'],2,`Layer 3 = packet. Layer 2 = frame, Layer 4 = segment.`],[`What is the FCS used for?`,['Choosing the path','Detecting damaged frames','Encrypting data','Holding port numbers'],1,`The receiver recalculates the FCS; if it does not match, the frame was damaged.`],[`Which header holds the MAC addresses?`,['TCP header','IP header','Ethernet header','None'],2,`MAC addresses are in the Layer 2 (Ethernet) header.`],[`Removing headers at the receiver is called…`,['Encapsulation','De-encapsulation','Routing','Flooding'],1,`De-encapsulation, layer by layer, from the bottom up.`]]},
+
+{t:`Network devices and what each one does`,k:'topo',
+ intro:`<p>Before configuring anything, you need to know the main pieces of a network. <strong>Endpoints</strong> are the devices people use. The other devices move, protect or serve the data. Press Play to meet each one.</p>`,
+ kw:[['LAN','Local Area Network: the network inside one building or home.'],['WAN','Wide Area Network: connects sites far from each other.'],['PoE','Power over Ethernet: a switch sends electrical power over the network cable.']],
+ sc:{n:{net:[80,170,'cloud','Internet'],r1:[220,170,'rt','Router'],fw:[360,170,'fw','Firewall'],sw:[500,170,'sw','Switch'],pc1:[700,60,'pc','PC'],srv:[700,170,'srv','Server'],ap:[600,270,'ap','Access point'],lap:[730,270,'lap','Laptop']},l:[['net','r1'],['r1','fw'],['fw','sw'],['sw','pc1'],['sw','srv'],['sw','ap'],['ap','lap','','w']]},
+ steps:[
+ {s:`A small company network. Data from the Internet comes in on the left; the users are on the right.`},
+ {hi:['pc1','lap'],s:`Endpoints: PCs, laptops, phones, printers, IP cameras. They create and use data.`},
+ {hi:['srv'],s:`Servers: computers that offer a service to many users, such as web pages, email, files, DHCP or DNS.`},
+ {hi:['sw'],s:`Switch (Layer 2): connects devices inside the same LAN. It reads MAC addresses and sends each frame only to the right port. A Layer 3 switch can also route.`},
+ {hi:['r1'],s:`Router (Layer 3): connects different networks, for example the company LAN and the Internet. It reads IP addresses and uses a routing table to choose the path.`},
+ {hi:['fw'],s:`Firewall: allows or blocks traffic using rules. A next-generation firewall (NGFW) also looks inside applications and includes an IPS (Intrusion Prevention System) that stops known attacks.`},
+ {hi:['ap'],s:`Access point (AP): gives Wi-Fi and joins wireless devices to the wired network. Many APs can be managed by one Wireless LAN Controller (WLC).`},
+ {hi:['sw','ap'],lk:{'sw-ap':['PoE: power + data','#5fd39a']},s:`The AP has no power socket: the switch powers it through the network cable. This is PoE (Power over Ethernet). IP phones and cameras use it too.`},
+ {p:[[['lap','ap','sw','fw','r1','net'],'web request']],s:`The laptop opens a website: its data passes through each device in turn.`}],
+ quiz:[[`Which device connects different IP networks together?`,['Switch','Router','Access point','Hub'],1,`Routers work at Layer 3 and join networks.`],[`Which device connects devices in the same LAN using MAC addresses?`,['Switch','Router','Firewall','Modem'],0,`A switch works at Layer 2 with MAC addresses.`],[`What does PoE do?`,['Encrypts traffic','Sends power over the network cable','Gives Wi-Fi','Blocks attacks'],1,`Power over Ethernet powers APs, phones and cameras.`],[`What is the job of an IPS?`,['Give IP addresses','Detect and block attacks','Translate names','Connect Wi-Fi users'],1,`Intrusion Prevention System.`]]},
+
+{t:`Cables, interfaces and their problems`,k:'topo',
+ intro:`<p>Data needs a physical path. Most LAN cables are <strong>copper</strong> (twisted pairs of wires) or <strong>fiber</strong> (glass that carries light). Each side of a link also has a <strong>speed</strong> (10, 100, 1000 Mbps…) and a <strong>duplex</strong> setting. When these are wrong, the link works badly, and the interface counters tell you why.</p>`,
+ kw:[['UTP','Unshielded Twisted Pair: the common copper network cable, with RJ45 plugs.'],['Duplex','Full: send and receive at the same time. Half: one direction at a time.'],['Collision','Two devices send at the same time on a half-duplex link; both frames are destroyed.'],['SFP','A small module plugged into a switch port to connect fiber.']],
+ sc:{n:{pc1:[110,180,'pc','PC1'],sw1:[340,180,'sw','SW1'],sw2:[620,180,'sw','SW2|other building']},l:[['pc1','sw1'],['sw1','sw2']]},
+ steps:[
+ {s:`A PC connected to a switch, and that switch connected to a switch in another building.`},
+ {lk:{'pc1-sw1':['Copper UTP · RJ45 · max 100 m','#ffb27a']},hi:['pc1'],s:`Copper UTP carries electrical signals. It is cheap and easy, but each cable can be at most 100 metres long. Common categories: Cat5e, Cat6.`},
+ {lk:{'sw1-sw2':['Fiber · light · long distance','#6fb6ff']},s:`Fiber carries light. It goes much further and is not disturbed by electrical noise. Multimode fiber is for shorter runs inside a campus; single-mode goes many kilometres. Switches connect fiber with SFP modules.`},
+ {lk:{'pc1-sw1':['1000 Mbps · full duplex','#5fd39a']},p:[[['pc1','sw1'],'send'],[['sw1','pc1'],'receive','#6fb6ff']],s:`Full duplex: both sides send and receive at the same time. Modern switch links are full duplex. Both sides usually agree on speed and duplex by themselves: auto-negotiation.`},
+ {lk:{'pc1-sw1':['half duplex','#ff6b6b']},p:[[['pc1','sw1'],'frame','#ff6b6b'],[['sw1','pc1'],'frame','#ff6b6b']],s:`Half duplex: only one side may talk at a time. If both send together, the frames collide and must be sent again. Old hubs worked like this.`},
+ {lk:{'pc1-sw1':['full  ≠  half  (mismatch)','#ff6b6b']},hi:['pc1','sw1'],s:`Duplex mismatch: one side full, the other half. The link stays up but is slow. The half-duplex side counts late collisions; the full-duplex side counts CRC errors and runts. Fix: same setting on both sides, or auto on both.`},
+ {tb:{t:'Counters in show interfaces',h:['Counter','What it means'],r:[['CRC','Frames whose FCS was wrong: damaged by a bad cable, noise or a duplex mismatch'],['Runts','Frames smaller than 64 bytes'],['Giants','Frames bigger than 1518 bytes'],['Input errors','Total of all receive errors (CRC, runts, giants…)'],['Collisions / late collisions','Normal on half duplex; late collisions usually mean a duplex mismatch']]},s:`The command show interfaces gives these counters. A rising number points you to the problem.`}],
+ quiz:[[`What is the maximum length of a copper UTP Ethernet cable?`,['10 m','100 m','500 m','2 km'],1,`100 metres for twisted-pair Ethernet.`],[`One main advantage of fiber?`,['It is cheaper','It works over long distances and ignores electrical noise','It carries power','It needs no connectors'],1,`Light is not affected by electromagnetic interference.`],[`Late collisions on an interface most often mean…`,['A duplex mismatch','A wrong IP address','A missing VLAN','DNS failure'],0,`Late collisions are the classic sign of half/full mismatch.`],[`The CRC counter keeps rising. A likely cause is…`,['Wrong default gateway','A damaged cable or interference','Too many VLANs','No DHCP'],1,`CRC errors mean the frames arrived damaged.`]]},
+
+{t:`MAC addresses and how a switch learns`,k:'topo',
+ intro:`<p>Every network card has a <strong>MAC address</strong>: 48 bits, usually written in hexadecimal, like <code>0050.7966.6800</code>. A switch keeps a <strong>MAC address table</strong> that says which address is behind which port. It builds this table by itself, by looking at frames. Here the addresses are shortened to AAAA, BBBB… so you can follow them.</p>`,
+ kw:[['MAC address','Hardware address of a network card, 48 bits, used inside the LAN.'],['MAC table','List in the switch: MAC address → port.'],['Flooding','Sending a frame out of every port except the one it came in on.'],['Broadcast','A frame for everyone: destination FFFF.FFFF.FFFF.']],
+ sc:{n:{a:[140,70,'pc','PC A|AAAA'],b:[660,70,'pc','PC B|BBBB'],c:[140,290,'pc','PC C|CCCC'],d:[660,290,'pc','PC D|DDDD'],sw:[400,180,'sw','Switch']},l:[['a','sw','Fa0/1'],['b','sw','Fa0/2'],['c','sw','Fa0/3'],['d','sw','Fa0/4']]},
+ steps:[
+ {tb:{t:'MAC address table',h:['MAC address','Port'],r:[['(empty)','']]},s:`The switch has just started. Its MAC table is empty.`},
+ {p:[[['a','sw'],'to BBBB']],tb:{t:'MAC address table',h:['MAC address','Port'],r:[['AAAA','Fa0/1']],nw:0},s:`PC A sends a frame to BBBB. The switch reads the SOURCE address and learns: AAAA is on Fa0/1.`},
+ {hi:['sw'],p:[[['sw','b'],'to BBBB'],[['sw','c'],'to BBBB'],[['sw','d'],'to BBBB']],tb:{t:'MAC address table',h:['MAC address','Port'],r:[['AAAA','Fa0/1']]},s:`The DESTINATION BBBB is not in the table yet (unknown unicast). So the switch floods: it sends the frame out of every port except Fa0/1.`},
+ {hi:['b'],s:`PC C and PC D see the frame is not for them and drop it. Only PC B keeps it.`,tb:{t:'MAC address table',h:['MAC address','Port'],r:[['AAAA','Fa0/1']]}},
+ {p:[[['b','sw'],'to AAAA']],tb:{t:'MAC address table',h:['MAC address','Port'],r:[['AAAA','Fa0/1'],['BBBB','Fa0/2']],nw:1},s:`PC B answers. The switch learns from the source again: BBBB is on Fa0/2.`},
+ {p:[[['sw','a'],'to AAAA']],tb:{t:'MAC address table',h:['MAC address','Port'],r:[['AAAA','Fa0/1'],['BBBB','Fa0/2']]},s:`AAAA is known, so the switch forwards the frame only out of Fa0/1. No flooding this time. Command to see the table: show mac address-table.`},
+ {p:[[['c','sw'],'to FFFF.FFFF.FFFF']],tb:{t:'MAC address table',h:['MAC address','Port'],r:[['AAAA','Fa0/1'],['BBBB','Fa0/2'],['CCCC','Fa0/3']],nw:2},s:`PC C sends a broadcast (destination FFFF.FFFF.FFFF). The switch learns CCCC…`},
+ {p:[[['sw','a'],'broadcast'],[['sw','b'],'broadcast'],[['sw','d'],'broadcast']],tb:{t:'MAC address table',h:['MAC address','Port'],r:[['AAAA','Fa0/1'],['BBBB','Fa0/2'],['CCCC','Fa0/3']]},s:`…and always floods a broadcast to all other ports. If a device stays silent for 300 seconds (the default aging time), its entry is removed.`}],
+ quiz:[[`What does a switch learn from an incoming frame?`,['The destination MAC','The source MAC and the port','The IP address','The VLAN name'],1,`It records the source MAC with the port it arrived on.`],[`The destination MAC is not in the table. The switch…`,['Drops the frame','Floods it out all ports except the incoming one','Sends it to the router','Sends it back'],1,`Unknown unicast frames are flooded.`],[`Which is the broadcast MAC address?`,['0000.0000.0000','FFFF.FFFF.FFFF','255.255.255.255','AAAA.AAAA.AAAA'],1,`255.255.255.255 is the IPv4 broadcast, not the MAC one.`],[`Default MAC aging time on Cisco switches?`,['30 seconds','300 seconds','1 hour','Never'],1,`300 seconds (5 minutes).`]]},
+
+{t:`IPv4 addresses and the subnet mask`,k:'html',
+ intro:`<p>An <strong>IPv4 address</strong> identifies a device on a network, like a postal address. It has 32 bits, written as four numbers called <strong>octets</strong>. The <strong>subnet mask</strong> says which part of the address is the <strong>network</strong> (the street) and which part is the <strong>host</strong> (the house number).</p>`,
+ kw:[['Octet','8 bits, written as a number from 0 to 255.'],['Prefix (/24)','How many bits, from the left, belong to the network.'],['Network address','First address: all host bits are 0. Not given to a device.'],['Broadcast address','Last address: all host bits are 1. Reaches every host in the network.']],
+ steps:[
+ {h:'<div class="ipbig pop">192.168.10.37</div>',s:`A normal IPv4 address: four octets separated by dots. Each octet goes from 0 to 255.`},
+ {h:bits('192.168.10.37'),s:`Computers see 32 bits: each octet is 8 bits. 192 = 11000000.`},
+ {h:pv(37)+'<div class="big pop2">32 + 4 + 1 = 37</div>',s:`How to convert: each bit has a value, 128 64 32 16 8 4 2 1. Add the values of the bits that are 1. For 37: 32 + 4 + 1.`},
+ {h:row('Address',bits('192.168.10.37',24))+row('Mask /24',bits('255.255.255.0',24))+leg(['network part','#e0803f'],['host part','#1d5a40']),s:`The mask 255.255.255.0 has 24 ones then 8 zeros. We write it /24. The ones mark the network part (192.168.10), the zeros mark the host part (37).`},
+ {h:row('Network',bits('192.168.10.0',24))+row('Broadcast',bits('192.168.10.255',24)),s:`Put all host bits to 0: network address 192.168.10.0. Put all host bits to 1: broadcast address 192.168.10.255. Neither can be given to a device.`},
+ {h:'<div class="ht pop">'+tb(['Item','Value'],[['Network','192.168.10.0/24'],['First usable host','192.168.10.1'],['Last usable host','192.168.10.254'],['Broadcast','192.168.10.255'],['Usable hosts','2<sup>8</sup> − 2 = 254']])+'</div>',s:`8 host bits give 2⁸ = 256 addresses. Minus the network and broadcast addresses: 254 usable. Formula: 2ⁿ − 2, where n = host bits.`}],
+ quiz:[[`What is 11000000 in decimal?`,['128','192','224','240'],1,`128 + 64 = 192.`],[`/24 is the same mask as…`,['255.0.0.0','255.255.0.0','255.255.255.0','255.255.255.255'],2,`24 ones = three full octets of 255.`],[`How many usable hosts in a /24?`,['256','255','254','24'],2,`2⁸ − 2 = 254.`],[`Broadcast address of 192.168.10.0/24?`,['192.168.10.0','192.168.10.1','192.168.10.254','192.168.10.255'],3,`All host bits set to 1.`]]},
+
+{t:`Subnetting: cutting a network into smaller ones`,k:'html',
+ intro:`<p><strong>Subnetting</strong> means taking one network and cutting it into smaller networks called <strong>subnets</strong>, for example one per department. You do it by <strong>borrowing</strong> bits from the host part and giving them to the network part.</p>`,
+ kw:[['Subnet','A smaller network made from a bigger one.'],['Borrowed bits','Host bits moved into the network part.'],['Block size','The jump between subnets: 256 minus the interesting mask octet.']],
+ steps:[
+ {h:row('Network',bits('192.168.10.0',24))+leg(['network','#e0803f'],['host','#1d5a40']),s:`We have 192.168.10.0/24: one network with 254 hosts. We need 4 smaller networks.`},
+ {h:row('Mask /26',bits('255.255.255.192',26,{from:24}))+leg(['original network bits','#e0803f'],['borrowed bits','#6fb6ff'],['host bits left','#1d5a40']),s:`Borrow 2 host bits. 2 bits give 2² = 4 subnets. The prefix becomes /26 and the mask 255.255.255.192 (128 + 64 = 192).`},
+ {h:'<div class="big pop">256 − 192 = 64</div><div class="big pop2" style="color:var(--dim);font-size:20px">hosts per subnet: 2<sup>6</sup> − 2 = 62</div>',s:`Block size = 256 − 192 = 64. Each subnet starts 64 after the previous one. 6 host bits are left, so 62 usable hosts per subnet.`},
+ {h:'<div class="ht pop">'+tb(['Subnet','First host','Last host','Broadcast'],[['192.168.10.0/26','.1','.62','.63'],['192.168.10.64/26','.65','.126','.127'],['192.168.10.128/26','.129','.190','.191'],['192.168.10.192/26','.193','.254','.255']])+'</div>',s:`The four subnets. The broadcast is always one less than the next subnet.`},
+ {h:row('.100 /26',bits('192.168.10.100',26,{from:24}))+'<div class="ht pop2">'+tb(['Subnet','First host','Last host','Broadcast'],[['192.168.10.0/26','.1','.62','.63'],['192.168.10.64/26','.65','.126','.127'],['192.168.10.128/26','.129','.190','.191'],['192.168.10.192/26','.193','.254','.255']],1)+'</div>',s:`Which subnet holds 192.168.10.100? 100 is between 64 and 127, so subnet 192.168.10.64/26. In binary, the two borrowed bits are 01: the second subnet.`},
+ {h:'<div class="ht pop">'+tb(['Prefix','Mask','Block size','Usable hosts'],[['/25','255.255.255.128','128','126'],['/26','255.255.255.192','64','62'],['/27','255.255.255.224','32','30'],['/28','255.255.255.240','16','14'],['/29','255.255.255.248','8','6'],['/30','255.255.255.252','4','2']],[2,5])+'</div>',s:`Learn this table by heart. /30 (2 hosts) is used for links between two routers. You will practise much more in Lab 2 and in Subnet sprint.`}],
+ quiz:[[`What is the mask for /26?`,['255.255.255.128','255.255.255.192','255.255.255.224','255.255.255.240'],1,`26 = 24 + 2 bits: 128 + 64 = 192.`],[`Block size of a /27?`,['16','32','64','128'],1,`256 − 224 = 32.`],[`192.168.10.100/26 is in which subnet?`,['192.168.10.0','192.168.10.64','192.168.10.96','192.168.10.128'],1,`64 to 127.`],[`How many usable hosts in a /30?`,['1','2','4','6'],1,`2² − 2 = 2. Perfect for a router-to-router link.`]]},
+
+{t:`ARP: finding the MAC address`,k:'seq',
+ intro:`<p>To send a frame in the LAN, a PC needs the destination's <strong>MAC address</strong>. Usually it only knows the IP address. <strong>ARP</strong> (Address Resolution Protocol) asks the network: "who has this IP? Tell me your MAC".</p>`,
+ kw:[['ARP','Finds the MAC address that belongs to a known IPv4 address.'],['ARP cache','Table in the PC that remembers IP → MAC answers for a while.'],['Unicast','A frame for one single device.']],
+ act:['PC1|192.168.1.10|MAC AAAA','Switch','PC2|192.168.1.20|MAC BBBB'],
+ steps:[
+ {s:`PC1 wants to ping 192.168.1.20. Using its mask, it sees the address is in its own network. But to build the frame it needs PC2's MAC, which it does not know.`},
+ {a:[[0,1,'ARP request · broadcast: who has .20?']],s:`PC1 sends an ARP request to the broadcast MAC FFFF.FFFF.FFFF. The message says: "Who has 192.168.1.20? Tell 192.168.1.10."`},
+ {a:[[1,2,'flooded to every port']],s:`A broadcast is flooded, so every device in the LAN gets it. Only PC2 recognises its own IP.`},
+ {a:[[2,1,'ARP reply · unicast: .20 is at BBBB'],[1,0,'forwarded to PC1 only']],s:`PC2 answers directly to PC1 (unicast): "192.168.1.20 is at BBBB." PC2 also notes PC1's MAC.`},
+ {tb:{t:'ARP cache on PC1 (Windows: arp -a)',h:['IP address','MAC address','Type'],r:[['192.168.1.20','BBBB','dynamic']],nw:0},s:`PC1 saves the answer in its ARP cache. Next time there is no need to ask. Entries expire after some time.`},
+ {a:[[0,2,'ICMP echo request (ping)'],[2,0,'ICMP echo reply']],s:`Now PC1 can build the frame and the ping works. In Packet Tracer, the first ping often loses one reply because of this ARP step.`},
+ {s:`Important: if the destination is in ANOTHER network, the PC does not ARP for the destination. It ARPs for its default gateway's MAC. The next lesson shows this.`}],
+ quiz:[[`What does ARP find?`,['The IP for a name','The MAC for a known IP','The gateway for a network','The port for a program'],1,`IP → MAC.`],[`How is the ARP request sent?`,['Unicast','Broadcast','Multicast to routers','It is not sent'],1,`To FFFF.FFFF.FFFF so everyone hears it.`],[`Which Windows command shows the ARP cache?`,['ipconfig','arp -a','tracert','netstat'],1,`arp -a.`],[`The destination is in another network. The PC sends an ARP request for…`,['The destination PC','Its default gateway','The DNS server','Nobody'],1,`Frames to other networks go to the gateway's MAC.`]]},
+
+{t:`Default gateway: leaving your network`,k:'topo',
+ intro:`<p>A PC can only talk directly to devices in its own network. To reach another network it sends the traffic to its <strong>default gateway</strong>: the router's address in the PC's network. The router then uses its <strong>routing table</strong> to forward the packet.</p><p>Watch the labels: the IP addresses stay the same from start to end, but the MAC addresses change at every router.</p>`,
+ kw:[['Default gateway','The router address a PC uses to reach other networks.'],['Routing table','The router\'s list of known networks and how to reach them.'],['Hop','One step through a router.']],
+ sc:{n:{pc1:[70,170,'pc','PC1|192.168.1.10'],sw1:[220,170,'sw','SW1'],r1:[400,170,'rt','R1|G0/0 192.168.1.1|G0/1 192.168.2.1'],sw2:[580,170,'sw','SW2'],pc2:[730,170,'pc','PC2|192.168.2.20']},l:[['pc1','sw1'],['sw1','r1','G0/0'],['r1','sw2','G0/1'],['sw2','pc2']]},
+ steps:[
+ {s:`Two networks: 192.168.1.0/24 on the left, 192.168.2.0/24 on the right. R1 connects them. PC1's default gateway is 192.168.1.1.`},
+ {hi:['pc1'],s:`PC1 wants to reach 192.168.2.20. It compares with its mask: 192.168.2.x is NOT its network. So it must send the packet to its default gateway.`},
+ {hi:['pc1','r1'],s:`PC1 uses ARP to learn the MAC of 192.168.1.1 (R1 G0/0).`},
+ {p:[[['pc1','sw1','r1'],'MAC → R1 · IP → .2.20']],s:`The frame: destination MAC = R1's G0/0. Inside, the packet: destination IP = 192.168.2.20 (PC2). Different!`},
+ {hi:['r1'],tb:{t:'R1 routing table (show ip route)',h:['Code','Network','Exit'],r:[['C','192.168.1.0/24','G0/0'],['C','192.168.2.0/24','G0/1']],nw:1},s:`R1 removes the old frame and reads the IP. The routing table says 192.168.2.0/24 is directly connected (code C) on G0/1.`},
+ {p:[[['r1','sw2','pc2'],'MAC → PC2 · IP → .2.20']],tb:{t:'R1 routing table (show ip route)',h:['Code','Network','Exit'],r:[['C','192.168.1.0/24','G0/0'],['C','192.168.2.0/24','G0/1']]},s:`R1 builds a NEW frame: source MAC = R1 G0/1, destination MAC = PC2. The IP addresses did not change.`},
+ {p:[[['pc2','sw2','r1','sw1','pc1'],'reply']],s:`PC2 replies the same way, through its own gateway 192.168.2.1. Without a correct gateway on both PCs, the ping fails.`}],
+ quiz:[[`The destination is in another network. The PC sends the frame to…`,['The destination MAC','Its default gateway','A broadcast','The switch'],1,`The router (gateway) carries it further.`],[`What changes at each router hop?`,['The destination IP','The MAC addresses','The data','Nothing'],1,`New frame, new MACs. IPs stay (without NAT).`],[`What does a router use to choose where to send a packet?`,['MAC table','ARP cache','Routing table','DNS'],2,`The routing table.`],[`In show ip route, code C means…`,['Cisco','Connected','Copied','Closed'],1,`A directly connected network.`]]},
+
+{t:`TCP and UDP`,k:'seq',
+ intro:`<p>The Transport layer has two main protocols. <strong>TCP</strong> is reliable: it sets up a connection, numbers the data and resends anything lost. <strong>UDP</strong> just sends, with no checks: lighter and faster. Both use <strong>port numbers</strong> so data reaches the right program.</p>`,
+ kw:[['Port','A number that identifies a program on a device, like 443 for HTTPS.'],['Three-way handshake','SYN, SYN-ACK, ACK: how TCP opens a connection.'],['ACK','Acknowledgment: "I received it".']],
+ act:['Client (your PC)|port 50123','Server|port 443 (HTTPS)'],
+ steps:[
+ {tb:{t:'Well-known ports',h:['Port','Service','Transport'],r:[['20, 21','FTP','TCP'],['22','SSH','TCP'],['23','Telnet','TCP'],['25','SMTP (email)','TCP'],['53','DNS','UDP (and TCP)'],['67, 68','DHCP','UDP'],['69','TFTP','UDP'],['80','HTTP','TCP'],['123','NTP','UDP'],['161','SNMP','UDP'],['443','HTTPS','TCP']]},s:`Servers listen on well-known ports (0–1023). The client picks a random high port, here 50123. Learn this table for the exam.`},
+ {a:[[0,1,'SYN  ("can we talk?")']],s:`TCP step 1: the client sends SYN.`},
+ {a:[[1,0,'SYN-ACK  ("yes, ready")']],s:`Step 2: the server answers SYN-ACK.`},
+ {a:[[0,1,'ACK  ("connected")']],s:`Step 3: the client sends ACK. The three-way handshake is complete; the connection is open.`},
+ {a:[[0,1,'Data · segment 1'],[1,0,'ACK · got 1']],s:`Each segment has a sequence number. The receiver confirms with an ACK.`},
+ {a:[[0,1,'Data · segment 2  ✕ lost',1,'#ff6b6b'],[0,1,'Data · segment 2 (sent again)']],s:`Segment 2 is lost, so no ACK comes back. TCP sends it again. This is why TCP is reliable. TCP also uses windowing (flow control) to avoid sending too fast.`},
+ {r:1,a:[[0,1,'UDP · voice'],[0,1,'UDP · voice'],[0,1,'UDP · voice']],s:`UDP: no handshake, no ACK, no resending. If a voice packet is lost, resending it would arrive too late anyway. Used by voice, video, DNS queries, DHCP, TFTP, SNMP.`}],
+ quiz:[[`The TCP three-way handshake is…`,['SYN, ACK, FIN','SYN, SYN-ACK, ACK','ACK, SYN, ACK','HELLO, OK, GO'],1,`SYN → SYN-ACK → ACK.`],[`Voice calls usually use…`,['TCP','UDP','ARP','ICMP'],1,`Speed matters more than resending.`],[`SSH uses port…`,['21','22','23','443'],1,`22. Telnet is 23.`],[`Which protocol resends lost data?`,['UDP','TCP','Both','Neither'],1,`TCP, with sequence numbers and ACKs.`]]},
+
+{t:`DHCP and DNS`,k:'seq',
+ intro:`<p><strong>DHCP</strong> gives a device its IP settings automatically when it joins the network: address, mask, default gateway and DNS server. <strong>DNS</strong> turns a name such as www.example.com into an IP address, because computers connect using addresses, not names.</p>`,
+ kw:[['DHCP','Dynamic Host Configuration Protocol: hands out IP settings.'],['Lease','How long the device may keep its DHCP address.'],['DNS','Domain Name System: name → IP address.'],['DHCP relay','A router that forwards DHCP messages to a server in another network (ip helper-address).']],
+ act:['PC|(no IP yet)','DHCP server','DNS server'],
+ steps:[
+ {s:`A PC is plugged in. It has no IP address yet. Remember the four DHCP messages with the word DORA.`},
+ {a:[[0,1,'D · Discover (broadcast)']],s:`Discover: the PC shouts on the LAN: "Is there a DHCP server?" It must use a broadcast because it knows no addresses yet.`},
+ {a:[[1,0,'O · Offer: 192.168.1.25']],s:`Offer: the server proposes an address, here 192.168.1.25, with the other settings.`},
+ {a:[[0,1,'R · Request (broadcast): I take .25']],s:`Request: the PC says "I accept this offer". Broadcast again, so other DHCP servers know their offers were not taken.`},
+ {a:[[1,0,'A · Ack: confirmed']],tb:{t:'What the PC received',h:['Setting','Value'],r:[['IP address','192.168.1.25'],['Subnet mask','255.255.255.0'],['Default gateway','192.168.1.1'],['DNS server','192.168.1.53'],['Lease','1 day']]},s:`Acknowledge: the server confirms. The PC can now use the network.`},
+ {r:1,a:[[0,2,'DNS query: www.example.com ?']],s:`The user types www.example.com. The PC asks its DNS server (UDP port 53).`},
+ {a:[[2,0,'DNS reply: 203.0.113.80']],s:`The DNS server answers with the IP address (an example address here). Now the PC opens a TCP connection to 203.0.113.80.`},
+ {s:`DHCP broadcasts do not cross routers. If the DHCP server is in another network, configure the router interface with ip helper-address <server IP>. It relays the messages. You will do this in a later lab.`}],
+ quiz:[[`The order of DHCP messages is…`,['Discover, Offer, Request, Ack','Offer, Discover, Ack, Request','Request, Offer, Discover, Ack','Hello, Offer, Ack'],0,`DORA.`],[`Which is NOT normally given by DHCP?`,['IP address','Default gateway','DNS server','MAC address'],3,`The MAC address is burned into the network card.`],[`What does DNS do?`,['Gives IP addresses','Turns names into IP addresses','Finds MAC addresses','Encrypts traffic'],1,`Name → IP.`],[`The DHCP server is in another network. The router needs…`,['ip helper-address','ip nat inside','spanning-tree','no shutdown only'],0,`It relays DHCP to the server.`]]},
+
+{t:`Private addresses and NAT`,k:'topo',
+ intro:`<p>There are not enough IPv4 addresses for every device in the world. So some ranges are <strong>private</strong>: anyone can use them inside their own network, but they are never routed on the Internet. To go online, a router changes the private source address to its own <strong>public</strong> address. This is <strong>NAT</strong> (Network Address Translation).</p>`,
+ kw:[['Private IPv4','10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 (RFC 1918).'],['Public IPv4','An address that is unique on the Internet.'],['PAT','Port Address Translation, also called NAT overload: many inside devices share one public address, told apart by port numbers.']],
+ sc:{n:{pc1:[80,90,'pc','PC1|192.168.1.10'],pc2:[80,270,'pc','PC2|192.168.1.11'],sw:[230,180,'sw','Switch'],r1:[400,180,'rt','Home router|inside 192.168.1.1|outside 203.0.113.5'],net:[570,180,'cloud','Internet'],srv:[720,180,'srv','Web server|198.51.100.20']},l:[['pc1','sw'],['pc2','sw'],['sw','r1'],['r1','net'],['net','srv']]},
+ steps:[
+ {tb:{t:'Private IPv4 ranges (RFC 1918)',h:['Range','Prefix'],r:[['10.0.0.0 – 10.255.255.255','10.0.0.0/8'],['172.16.0.0 – 172.31.255.255','172.16.0.0/12'],['192.168.0.0 – 192.168.255.255','192.168.0.0/16']]},s:`These three ranges are private. Your home network almost certainly uses 192.168.x.x. Thousands of homes use the same addresses, and that is fine.`},
+ {p:[[['pc1','sw','r1'],'src 192.168.1.10']],s:`PC1 opens a web page. Its packet has source address 192.168.1.10. The Internet cannot send replies to a private address.`},
+ {hi:['r1'],tb:{t:'NAT translation table',h:['Inside (private)','Outside (public)'],r:[['192.168.1.10 : 50123','203.0.113.5 : 50123']],nw:0},s:`The router translates: it replaces the source with its public address 203.0.113.5 and remembers the pair, using the port number.`},
+ {p:[[['r1','net','srv'],'src 203.0.113.5']],tb:{t:'NAT translation table',h:['Inside (private)','Outside (public)'],r:[['192.168.1.10 : 50123','203.0.113.5 : 50123']]},s:`On the Internet the packet carries only the public address.`},
+ {p:[[['srv','net','r1'],'dst 203.0.113.5'],],tb:{t:'NAT translation table',h:['Inside (private)','Outside (public)'],r:[['192.168.1.10 : 50123','203.0.113.5 : 50123']]},s:`The server replies to 203.0.113.5.`},
+ {p:[[['r1','sw','pc1'],'dst 192.168.1.10']],s:`The router looks in its table, puts back 192.168.1.10 and delivers the reply to PC1.`},
+ {p:[[['pc2','sw','r1'],'src 192.168.1.11']],tb:{t:'NAT translation table',h:['Inside (private)','Outside (public)'],r:[['192.168.1.10 : 50123','203.0.113.5 : 50123'],['192.168.1.11 : 50777','203.0.113.5 : 50777']],nw:1},s:`PC2 goes online too and gets the SAME public address with a different port. Many devices sharing one public IP by ports is PAT (NAT overload).`}],
+ quiz:[[`Which address is private?`,['172.32.1.1','11.0.0.1','192.169.1.1','172.20.5.1'],3,`172.16.0.0 to 172.31.255.255 is private; 172.20.x.x is inside it.`],[`PAT lets many inside hosts share one public address by…`,['Using different MAC addresses','Using different port numbers','Using VLANs','Using DNS'],1,`The router tracks each conversation by port.`],[`Private addresses are…`,['Routed on the Internet','Not routed on the Internet','Only for servers','Only for IPv6'],1,`They must be translated to go online.`],[`Which is the private Class A range?`,['10.0.0.0/8','100.0.0.0/8','127.0.0.0/8','169.254.0.0/16'],0,`10.0.0.0/8.`]]},
+
+{t:`IPv6 addresses`,k:'html',
+ intro:`<p>IPv6 was created because IPv4 ran out of addresses. An IPv6 address has <strong>128 bits</strong>, written as 8 groups of 4 <strong>hexadecimal</strong> digits (0–9 and A–F), separated by colons. Long addresses can be shortened with two simple rules.</p>`,
+ kw:[['Hexadecimal','Base 16: digits 0–9 then A–F. One hex digit = 4 bits.'],['Hextet','One group of 4 hex digits (16 bits).'],['Link-local','An FE80:: address every IPv6 interface makes for itself, used only on the local link.'],['SLAAC','Stateless Address Autoconfiguration: a device builds its own address from the router\'s prefix.']],
+ steps:[
+ {h:'<div class="v6 pop">2001:0DB8:0000:0000:0000:0FF0:0000:0042</div>',s:`A full IPv6 address: 8 groups × 16 bits = 128 bits. 2001:DB8::/32 is the range reserved for examples and documentation.`},
+ {h:'<div class="v6">2001:<span class="z">0</span>DB8:<span class="z">000</span>0:<span class="z">000</span>0:<span class="z">000</span>0:<span class="z">0</span>FF0:<span class="z">000</span>0:<span class="z">00</span>42</div><div class="v6 pop2">2001:DB8:0:0:0:FF0:0:42</div>',s:`Rule 1: remove the leading zeros in each group. 0DB8 → DB8, 0000 → 0, 0042 → 42. Never remove zeros at the end of a group (0FF0 → FF0, not FF).`},
+ {h:'<div class="v6">2001:DB8:<span class="k">0:0:0</span>:FF0:0:42</div><div class="v6 pop2">2001:DB8<span class="k">::</span>FF0:0:42</div>',s:`Rule 2: replace ONE run of all-zero groups with a double colon ::. Choose the longest run. You may use :: only once, otherwise nobody could tell how many zeros each hides.`},
+ {h:'<div class="v6">2001:DB8:ACAD:1<span class="s">:0211:22FF:FE33:4455</span></div>'+leg(['prefix / network (first 64 bits)','#ffb27a'],['interface ID (last 64 bits)','#6fb6ff']),s:`Most LANs use /64: the first 64 bits are the network prefix, the last 64 bits identify the interface.`},
+ {h:'<div class="v6 pop">MAC 0011.2233.4455</div><div class="v6 pop2">0011:22<span class="k">FF:FE</span>33:4455</div><div class="v6 pop3">0<span class="k">2</span>11:22FF:FE33:4455</div>',s:`EUI-64 builds the interface ID from the MAC: split the MAC in two, insert FFFE in the middle, then flip the 7th bit (00 becomes 02).`},
+ {h:'<div class="ht pop">'+tb(['Type','Starts with','Use'],[['Global unicast','2000::/3 (2xxx, 3xxx)','Public, routed on the Internet'],['Unique local','FC00::/7 (in practice FDxx)','Private, like 10.x in IPv4'],['Link-local','FE80::/10','Only on the local link; every interface has one'],['Multicast','FF00::/8','One-to-many: FF02::1 all nodes, FF02::2 all routers'],['Loopback','::1','The device itself, like 127.0.0.1'],['Anycast','(any unicast)','Same address on several devices; the nearest answers']])+'</div>',s:`The address types to know. Note: IPv6 has NO broadcast. Multicast does that job.`}],
+ quiz:[[`Shortest form of 2001:0DB8:0000:0000:0000:0000:0000:0001?`,['2001:DB8::1','2001:DB8:0::0:1','2001::DB8::1','2001:DB8:1'],0,`Remove leading zeros, then :: for the zero run.`],[`Link-local addresses start with…`,['2000::/3','FC00::/7','FE80::/10','FF00::/8'],2,`FE80::/10.`],[`How many times can :: appear in one address?`,['Once','Twice','Any number','Never'],0,`Only once.`],[`What does IPv6 NOT have?`,['Multicast','Anycast','Broadcast','Unicast'],2,`No broadcast in IPv6.`]]},
+
+{t:`Check IP settings on your own computer`,k:'html',
+ intro:`<p>Many problems are simply a wrong setting on the PC. The CCNA expects you to read IP settings on Windows, macOS and Linux. You check four things: <strong>IP address</strong>, <strong>mask</strong>, <strong>default gateway</strong> and <strong>DNS server</strong>.</p>`,
+ kw:[['ipconfig /all','Windows: shows full IP settings.'],['ifconfig / ip addr','macOS and Linux: show interface addresses.'],['APIPA','169.254.x.x: an address a PC gives itself when no DHCP server answers.']],
+ steps:(()=>{const w=['<span class="c">C:\\&gt; ipconfig /all</span>','Ethernet adapter Ethernet:','   Physical Address. . . . . : 00-1A-2B-3C-4D-5E','   DHCP Enabled. . . . . . . : Yes','   IPv4 Address. . . . . . . : 192.168.1.25(Preferred)','   Subnet Mask . . . . . . . : 255.255.255.0','   Default Gateway . . . . . : 192.168.1.1','   DHCP Server . . . . . . . : 192.168.1.1','   DNS Servers . . . . . . . : 8.8.8.8'];
+ const m=['<span class="c">mac$ ifconfig en0</span>','en0: flags=8863&lt;UP,BROADCAST,RUNNING&gt; mtu 1500','    ether 00:1a:2b:3c:4d:5e','    inet 192.168.1.25 netmask 0xffffff00 broadcast 192.168.1.255','<span class="c">mac$ netstat -rn | grep default</span>','default   192.168.1.1   UGScg   en0'];
+ const x=['<span class="c">linux$ ip addr show eth0</span>','2: eth0: &lt;BROADCAST,MULTICAST,UP&gt; mtu 1500','    link/ether 00:1a:2b:3c:4d:5e','    inet 192.168.1.25/24 brd 192.168.1.255 scope global eth0','<span class="c">linux$ ip route</span>','default via 192.168.1.1 dev eth0','192.168.1.0/24 dev eth0 proto kernel scope link'];
+ const b=['<span class="c">C:\\&gt; ipconfig</span>','Ethernet adapter Ethernet:','   Autoconfiguration IPv4 Address. . : 169.254.33.7','   Subnet Mask . . . . . . . . . . . : 255.255.0.0','   Default Gateway . . . . . . . . . :'];
+ return [{h:term(w,9),s:`On Windows, open a command prompt and type ipconfig /all.`},{h:term(w,9,[2]),s:`Physical Address is the MAC address. Windows writes it with dashes.`},{h:term(w,9,[3,7]),s:`DHCP Enabled: Yes, so these settings came from the DHCP server 192.168.1.1.`},{h:term(w,9,[4,5]),s:`IP address and mask: this PC is in network 192.168.1.0/24.`},{h:term(w,9,[6,8]),s:`Default gateway (to leave the network) and DNS server (to resolve names). If either is missing or wrong, Internet access fails.`},{h:term(m,6,[3]),s:`macOS: ifconfig en0. The mask is in hexadecimal: 0xffffff00. ff = 255 and 00 = 0, so 255.255.255.0.`},{h:term(m,6,[5]),s:`netstat -rn shows the routing table; the "default" line is the gateway.`},{h:term(x,7,[3,5]),s:`Linux: ip addr shows the address with its prefix (/24); ip route shows the default gateway.`},{h:term(b,5,[2,4]),s:`A problem: 169.254.33.7 and no gateway. This is APIPA. The PC asked for DHCP and nobody answered. Check the cable, the VLAN or the DHCP server.`},{h:'<div class="ht pop">'+tb(['Test','If it fails…'],[['ping 127.0.0.1','TCP/IP on the PC is broken'],['ping own IP (192.168.1.25)','The network card has a problem'],['ping gateway (192.168.1.1)','Problem in the local network: cable, switch port, VLAN, IP settings'],['ping 8.8.8.8','Problem after the gateway: routing or NAT'],['nslookup www.example.com','DNS problem (ping by IP works but names fail)']])+'</div>',s:`A simple order of tests, from the PC outwards. The first one that fails shows you where to look.`}]})(),
+ quiz:[[`Windows command for full IP settings?`,['ipconfig /all','ip addr','ifconfig -a','show ip'],0,`ipconfig /all.`],[`On macOS, netmask 0xffffff00 equals…`,['255.255.0.0','255.255.255.0','255.255.255.255','255.0.0.0'],1,`ff ff ff 00 = 255.255.255.0.`],[`Linux command that shows the default gateway?`,['ip route','ip mac','arp -a','dig'],0,`"default via …" in ip route.`],[`A PC can ping 8.8.8.8 but not www.google.com. The problem is most likely…`,['The cable','DNS','The mask','The switch'],1,`Reaching an IP works, so only name resolution fails.`]]},
+
+{t:`Network architectures`,k:'topo',
+ intro:`<p>Networks are built in common shapes called <strong>architectures</strong>. The right one depends on the size: a home, a campus with many buildings, or a data centre full of servers. Each step of this animation shows a different design.</p>`,
+ kw:[['Access layer','Switches where users and devices plug in.'],['Distribution layer','Joins access switches, applies policies, routes between VLANs.'],['Core layer','Very fast backbone that joins distribution blocks.'],['Spine-leaf','Data centre design where every leaf switch connects to every spine switch.']],
+ sc:{n:{net:[150,170,'cloud','Internet'],r:[400,170,'rt','SOHO router|router + switch + Wi-Fi + firewall'],pc:[640,90,'pc','PC'],lap:[640,260,'lap','Laptop']},l:[['net','r'],['r','pc'],['r','lap','','w']]},
+ steps:[
+ {s:`SOHO (Small Office / Home Office): one box does everything: router, switch, Wi-Fi access point and firewall. Simple and cheap.`},
+ {sc:{n:{c1:[300,80,'sw','Core / Distribution'],c2:[500,80,'sw','Core / Distribution'],a1:[120,260,'sw','Access'],a2:[300,260,'sw','Access'],a3:[500,260,'sw','Access'],a4:[680,260,'sw','Access']},l:[['c1','c2'],['a1','c1'],['a1','c2'],['a2','c1'],['a2','c2'],['a3','c1'],['a3','c2'],['a4','c1'],['a4','c2']]},hi:['c1','c2'],s:`Two-tier, also called collapsed core: access switches connect to two distribution switches that also act as the core. Good for a medium site. Two uplinks give a backup path.`},
+ {sc:{n:{k1:[320,50,'sw','Core'],k2:[480,50,'sw','Core'],d1:[180,160,'sw','Dist'],d2:[320,160,'sw','Dist'],d3:[480,160,'sw','Dist'],d4:[620,160,'sw','Dist'],a1:[110,280,'sw','Access'],a2:[250,280,'sw','Access'],a3:[390,280,'sw','Access'],a4:[530,280,'sw','Access'],a5:[690,280,'sw','Access']},l:[['k1','k2'],['k1','d1'],['k1','d2'],['k1','d3'],['k1','d4'],['k2','d1'],['k2','d2'],['k2','d3'],['k2','d4'],['a1','d1'],['a1','d2'],['a2','d1'],['a2','d2'],['a3','d2'],['a3','d3'],['a4','d3'],['a4','d4'],['a5','d3'],['a5','d4']]},hi:['k1','k2'],s:`Three-tier: access, distribution and a separate core. Used in large campuses. The core only moves traffic very fast between distribution blocks.`},
+ {sc:{n:{s1:[220,70,'sw','Spine'],s2:[400,70,'sw','Spine'],s3:[580,70,'sw','Spine'],l1:[130,260,'sw','Leaf'],l2:[310,260,'sw','Leaf'],l3:[490,260,'sw','Leaf'],l4:[670,260,'sw','Leaf']},l:[['l1','s1'],['l1','s2'],['l1','s3'],['l2','s1'],['l2','s2'],['l2','s3'],['l3','s1'],['l3','s2'],['l3','s3'],['l4','s1'],['l4','s2'],['l4','s3']]},s:`Spine-leaf (data centres): every leaf connects to every spine. Leaves never connect to each other; spines never connect to each other. Servers plug into leaves.`},
+ {p:[[['l1','s2','l4'],'server → server']],s:`Any server reaches any other in the same number of hops: leaf → spine → leaf. Predictable and easy to grow: add a leaf, connect it to all spines.`},
+ {sc:{n:{bpc:[70,260,'pc','Branch PC'],br:[180,170,'rt','Branch router'],wan:[390,170,'cloud','WAN|(MPLS or Internet VPN)'],hq:[600,90,'rt','HQ router'],hs:[730,90,'srv','HQ servers'],cl:[620,270,'cloud','Public cloud']},l:[['bpc','br'],['br','wan'],['wan','hq'],['hq','hs'],['wan','cl']]},s:`WAN: a branch office reaches headquarters through a WAN (a provider's MPLS network, or a VPN over the Internet). On-premises means you own the servers in your building; cloud means a provider such as AWS or Azure runs them for you.`}],
+ quiz:[[`In spine-leaf, each leaf switch connects to…`,['One spine','Every spine','Other leaves','Only routers'],1,`Every leaf to every spine.`],[`A two-tier design is also called…`,['Collapsed core','Spine-leaf','SOHO','Full mesh'],0,`Core and distribution are collapsed into one layer.`],[`The three layers of a three-tier campus are…`,['Access, distribution, core','Spine, leaf, edge','LAN, WAN, cloud','Physical, data link, network'],0,`Access, distribution, core.`],[`What is SOHO?`,['A data centre design','Small office / home office with one all-in-one device','A WAN protocol','A cloud service'],1,`One device does routing, switching, Wi-Fi and firewall.`]]},
+
+{t:`Wireless basics`,k:'html',
+ intro:`<p>Wi-Fi sends data over <strong>radio waves</strong>. The main frequency bands are <strong>2.4 GHz</strong> (longer range, few channels, more interference) and <strong>5 GHz</strong> (more channels, faster, shorter range). Newer Wi-Fi 6E also uses 6 GHz. Each band is divided into <strong>channels</strong>; access points close to each other must use channels that do not overlap.</p>`,
+ kw:[['SSID','Service Set Identifier: the Wi-Fi network name.'],['Channel','A slice of the frequency band.'],['WLC','Wireless LAN Controller: manages many lightweight APs.'],['CAPWAP','The tunnel protocol between lightweight APs and the WLC.'],['WPA2 / WPA3','Wi-Fi security standards; WPA3 is the newest and strongest.']],
+ steps:[
+ {h:chans(),s:`The 2.4 GHz band has channels 1 to 11 (in the Americas; up to 13 elsewhere). Each channel is about 22 MHz wide but they are only 5 MHz apart, so they overlap.`},
+ {h:chans([1,6,11]),s:`Only channels 1, 6 and 11 do not overlap each other. Neighbour APs should use these three.`},
+ {h:'<svg viewBox="0 0 800 300" role="img" aria-label="Three overlapping Wi-Fi cells on channels 1, 6 and 11"><g font-family="Inter" font-size="20" font-weight="700" text-anchor="middle"><circle class="pop" cx="290" cy="130" r="115" fill="#e0803f33" stroke="#e0803f" stroke-width="3"/><circle class="pop2" cx="510" cy="130" r="115" fill="#6fb6ff33" stroke="#6fb6ff" stroke-width="3"/><circle class="pop3" cx="400" cy="210" r="90" fill="#5fd39a33" stroke="#5fd39a" stroke-width="3"/><text x="260" y="120" fill="#ffb27a">AP · Ch 1</text><text x="540" y="120" fill="#6fb6ff">AP · Ch 6</text><text x="400" y="250" fill="#5fd39a">AP · Ch 11</text></g></svg>',s:`Three APs whose areas (cells) overlap a little, so users can move without losing Wi-Fi. Different channels mean they do not disturb each other. 5 GHz has many more non-overlapping channels.`},
+ {h:'<div class="ht pop">'+tb(['','2.4 GHz','5 GHz'],[['Range','Longer, passes walls better','Shorter'],['Non-overlapping channels','3 (1, 6, 11)','Many (20+)'],['Interference','More (microwaves, Bluetooth, neighbours)','Less'],['Speed','Lower','Higher']])+'</div>',s:`The trade-offs between the two bands.`},
+ {h:'<svg viewBox="0 0 800 300" role="img" aria-label="A WLC connected to a switch with three access points linked by CAPWAP tunnels"><g font-family="Inter" font-size="15" fill="#eaf4ef" text-anchor="middle"><rect x="330" y="20" width="140" height="44" rx="8" fill="#11261f" stroke="#e0803f" stroke-width="3"/><text x="400" y="48">WLC</text><rect x="340" y="120" width="120" height="34" rx="6" fill="#11261f" stroke="#9fbcb1" stroke-width="2"/><text x="400" y="142">Switch</text><path d="M400 64V120M400 154L150 230M400 154V230M400 154L650 230" stroke="#4d6a60" stroke-width="3"/><path class="draw" d="M400 64C300 120 170 170 150 228M400 64C420 140 410 190 400 228M400 64C500 120 630 170 650 228" stroke="#e0803f" stroke-width="2.5" stroke-dasharray="6 6" fill="none"/><g fill="#11261f" stroke="#9fbcb1" stroke-width="2"><rect x="105" y="230" width="90" height="30" rx="15"/><rect x="355" y="230" width="90" height="30" rx="15"/><rect x="605" y="230" width="90" height="30" rx="15"/></g><text x="150" y="251">AP</text><text x="400" y="251">AP</text><text x="650" y="251">AP</text><text x="560" y="110" fill="#ffb27a" class="fade">CAPWAP tunnels</text></g></svg>',s:`Autonomous APs are configured one by one. Lightweight APs are managed by a WLC: you configure the SSIDs, security and channels once on the controller. AP and WLC talk through CAPWAP tunnels. The AP usually gets power by PoE.`},
+ {h:'<div class="ht pop">'+tb(['Standard','Notes'],[['WEP','Old and broken. Never use.'],['WPA','Old, replaced.'],['WPA2','AES encryption. Personal (one password) or Enterprise (802.1X, each user logs in).'],['WPA3','Newest. Stronger protection of the password (SAE). Use it when possible.']],3)+'</div>',s:`Wi-Fi security. Personal mode uses one shared password (PSK); Enterprise mode checks each user with a server (802.1X / RADIUS). You will configure a WLAN in Lab 20.`}],
+ quiz:[[`Which 2.4 GHz channels do not overlap?`,['1, 2, 3','1, 6, 11','2, 7, 12','1, 5, 9'],1,`1, 6 and 11.`],[`What is an SSID?`,['The AP password','The Wi-Fi network name','A channel number','The WLC address'],1,`The name users see.`],[`Lightweight APs talk to the WLC using…`,['CAPWAP','STP','OSPF','NAT'],0,`CAPWAP tunnels.`],[`Compared with 2.4 GHz, 5 GHz has…`,['Longer range and fewer channels','More channels and less interference','No security','The same everything'],1,`More channels, less interference, shorter range.`]]},
+
+{t:`Virtualization: VMs, containers and VRFs`,k:'html',
+ intro:`<p><strong>Virtualization</strong> means running several "virtual" machines or networks on one physical device. It saves hardware, power and space, and is the base of cloud computing. The CCNA asks about three ideas: virtual machines, containers and VRFs.</p>`,
+ kw:[['Hypervisor','Software that creates and runs virtual machines.'],['VM','Virtual Machine: a full computer, with its own operating system, made in software.'],['Container','A light package with an app and what it needs, sharing the host\'s OS kernel.'],['VRF','Virtual Routing and Forwarding: several separate routing tables inside one router.']],
+ steps:[
+ {h:stk([[['Application','c1']],[['Operating system','c2']],[['Physical server','c5','CPU · RAM · disk · network card']]]),s:`The old way: one physical server, one operating system, one main application. Most of the server's power is wasted.`},
+ {h:stk([[['App','c1'],['App','c1'],['App','c1']],[['OS (Linux)','c2'],['OS (Windows)','c2'],['OS (Linux)','c2']],[['VM 1','c3'],['VM 2','c3'],['VM 3','c3']],[['Type 1 hypervisor','c4','runs directly on the hardware: VMware ESXi, Hyper-V, KVM']],[['Physical server','c5']]]),s:`Type 1 hypervisor ("bare metal"): installed directly on the hardware. It shares the server between several VMs, each with its own OS. Used in data centres.`},
+ {h:stk([[['App','c1'],['App','c1']],[['Guest OS','c2'],['Guest OS','c2']],[['VM 1','c3'],['VM 2','c3']],[['Type 2 hypervisor','c4','an app: VirtualBox, VMware Workstation']],[['Host OS (your Windows or macOS)','c2']],[['Your laptop','c5']]]),s:`Type 2 hypervisor: an application running on top of a normal operating system. Good for labs on your own computer.`},
+ {h:stk([[['App A','c1','+ libraries'],['App B','c1','+ libraries'],['App C','c1','+ libraries']],[['Container engine','c4','Docker']],[['Host OS (shared kernel)','c2']],[['Server','c5']]]),s:`Containers: each one holds only the app and its libraries. They all share the host OS kernel, so they are much lighter and start in seconds.`},
+ {h:'<svg viewBox="0 0 800 300" role="img" aria-label="One router holding three separate routing tables called VRFs"><g font-family="Inter" font-size="15" text-anchor="middle"><rect x="190" y="30" width="420" height="240" rx="14" fill="#11261f" stroke="#9fbcb1" stroke-width="2"/><text x="400" y="58" fill="#eaf4ef" font-weight="700">One physical router</text><g class="pop"><rect x="220" y="80" width="110" height="160" rx="8" fill="#e0803f"/><text x="275" y="110" fill="#1b0d03" font-weight="700">VRF Red</text><text x="275" y="140" fill="#1b0d03">10.1.0.0/16</text><text x="275" y="165" fill="#1b0d03">own table</text></g><g class="pop2"><rect x="345" y="80" width="110" height="160" rx="8" fill="#6fb6ff"/><text x="400" y="110" fill="#06203a" font-weight="700">VRF Blue</text><text x="400" y="140" fill="#06203a">10.1.0.0/16</text><text x="400" y="165" fill="#06203a">own table</text></g><g class="pop3"><rect x="470" y="80" width="110" height="160" rx="8" fill="#5fd39a"/><text x="525" y="110" fill="#06281a" font-weight="700">VRF Green</text><text x="525" y="140" fill="#06281a">10.2.0.0/16</text><text x="525" y="165" fill="#06281a">own table</text></g></g></svg>',s:`VRF: one router holds several completely separate routing tables. Two customers can even use the same addresses (10.1.0.0/16 in Red and Blue) without mixing. It is network virtualization.`}],
+ quiz:[[`A Type 1 hypervisor runs…`,['On top of Windows','Directly on the hardware','Inside a container','On the switch'],1,`"Bare metal".`],[`Containers share…`,['Nothing','The host OS kernel','One IP address only','One VLAN'],1,`That is why they are lighter than VMs.`],[`What is a VRF?`,['A Wi-Fi standard','Several separate routing tables on one router','A type of cable','A VM'],1,`Virtual Routing and Forwarding.`],[`What does each VM have that a container does not?`,['Its own full operating system','An application','Network access','A name'],0,`Each VM runs its own guest OS.`]]}
+];
+
+/* ---------- shared XP with NetOps Quest ---------- */
+const KEY='netops-quest-v1';
+const RANKS=[[0,'Intern'],[200,'Junior technician'],[600,'Network technician'],[1200,'Network engineer'],[2000,'Senior engineer'],[3000,'CCNA ready']];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={xp:50,read:{},qok:{}};
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r){S.xp=r.xp??50;S.read=r.read||{};S.qok=r.qok||{}}}catch(e){}}
+function save(){try{let c={};try{c=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}if(!c.done)Object.assign(c,{done:{m0:true},bugs:{},hi:{sub:0,mode:0,port:0},streak:0,last:'',games:0});localStorage.setItem(KEY,JSON.stringify(Object.assign(c,{xp:S.xp,read:S.read,qok:S.qok})))}catch(e){}}
+const rankOf=x=>{let i=0;RANKS.forEach((r,k)=>{if(x>=r[0])i=k});return i};
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2600)}
+function award(n,why,fn){load();if(fn)fn();const b=rankOf(S.xp);S.xp+=n;save();me();toast('+'+n+' XP · '+why);const a=rankOf(S.xp);if(a>b)setTimeout(()=>toast('Promoted: '+RANKS[a][1]+'!'),2800)}
+const fid=i=>'fund-'+(i+1);
+function me(){$('#xp').textContent=S.xp;$('#rank').textContent=RANKS[rankOf(S.xp)][1];const r=L.filter((_,i)=>S.read[fid(i)]).length;$('#ptext').textContent=r+' of '+L.length+' fundamentals studied';$('#pbar').style.width=Math.round(r/L.length*100)+'%'}
+const qd=i=>L[i].quiz.filter((_,k)=>S.qok['F'+(i+1)+'-'+k]).length;
+function cards(){$('#cards').innerHTML=L.map((l,i)=>{const ok=S.read[fid(i)];return '<a class="lc'+(ok?' ok':'')+'" href="#'+fid(i)+'"><small>Fundamentals '+(i+1)+'</small><b>'+esc(l.t)+'</b><span>'+(ok?'Studied':'Not studied yet')+' · '+l.steps.length+' animated steps · exercises '+qd(i)+'/'+l.quiz.length+'</span></a>'}).join('')+'<a class="lc" href="learn.html#lab-0" style="border-style:dashed"><small>Next</small><b>Go to the lab lessons (Lab 0)</b><span>Practise everything in Packet Tracer</span></a>'}
+
+/* ---------- animation engine ---------- */
+const SW=800,SH=340;
+const ICON={pc:'<rect x="-22" y="-20" width="44" height="30" rx="3"/><rect x="-16" y="-15" width="32" height="20" fill="#0a1512" stroke="none"/><path d="M-10 17h20M0 10v7"/>',lap:'<rect x="-18" y="-17" width="36" height="24" rx="2"/><path d="M-27 10h54l-5 7h-44z"/>',sw:'<rect x="-32" y="-15" width="64" height="30" rx="4"/><path d="M-18 -5h30M6 -9l6 4l-6 4M18 5h-30M-6 1l-6 4l6 4" fill="none" stroke="#e0803f"/>',rt:'<ellipse rx="28" ry="17"/><path d="M-14 0h28M0 -9v18" stroke="#e0803f"/>',fw:'<rect x="-27" y="-19" width="54" height="38" rx="3"/><path d="M-27 -6h54M-27 6h54M-8 -19v13M10 -6v12M-8 6v13" fill="none"/>',srv:'<rect x="-17" y="-27" width="34" height="54" rx="3"/><path d="M-10 -15h20M-10 -5h20M-10 5h20" fill="none"/>',cloud:'<path d="M-34 14a15 15 0 0 1 3-28a20 20 0 0 1 36-6a15 15 0 0 1 26 10a13 13 0 0 1 3 24z"/>',ap:'<rect x="-22" y="-6" width="44" height="17" rx="8"/><path d="M-11 -12a15 15 0 0 1 22 0M-17 -19a23 23 0 0 1 34 0" fill="none"/>'};
+function sceneAt(les,i){for(let k=i;k>=0;k--)if(les.steps[k].sc)return les.steps[k].sc;return les.sc}
+function topo(les,i){const s=les.steps[i],sc=sceneAt(les,i),N=sc.n;let o='<svg viewBox="0 0 '+SW+' '+SH+'" role="img" aria-label="Network diagram, step '+(i+1)+'" font-family="Inter">';
+ sc.l.forEach(([a,b,lab,sty])=>{const A=N[a],B=N[b],ov=(s.lk||{})[a+'-'+b]||(s.lk||{})[b+'-'+a];const col=ov?ov[1]:'#4d6a60';o+='<line x1="'+A[0]+'" y1="'+A[1]+'" x2="'+B[0]+'" y2="'+B[1]+'" stroke="'+col+'" stroke-width="'+(ov?5:3)+'"'+(sty==='w'?' stroke-dasharray="7 6"':'')+'/>';const t=ov?ov[0]:lab;if(t){const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2-12;o+='<text class="'+(ov?'fade':'')+'" x="'+mx+'" y="'+my+'" text-anchor="middle" font-size="'+(ov?15:13)+'" font-weight="600" fill="'+(ov?col:'#9fbcb1')+'" style="paint-order:stroke;stroke:#081411;stroke-width:5px">'+esc(t)+'</text>'}});
+ Object.entries(N).forEach(([id,[x,y,k,lab]])=>{const h=(s.hi||[]).includes(id);o+='<g transform="translate('+x+' '+y+')">'+(h?'<circle r="44" class="glow"/>':'')+'<g fill="#11261f" stroke="'+(h?'#ffb27a':'#9fbcb1')+'" stroke-width="2.5">'+ICON[k]+'</g>'+String(lab).split('|').map((t,j)=>'<text y="'+((k==='cloud'?34:42)+j*16)+'" text-anchor="middle" font-size="'+(j?12.5:14)+'" font-weight="'+(j?400:700)+'" fill="'+(j?'#9fbcb1':'#eaf4ef')+'">'+esc(t)+'</text>').join('')+'</g>'});
+ return o+'<g class="pks"></g></svg>'}
+function seq(les,i){let st=0;for(let k=i;k>=0;k--)if(les.steps[k].r){st=k;break}const A=les.act,n=A.length,m=110,X=j=>m+j*(SW-2*m)/(n-1);const arr=[];for(let k=st;k<=i;k++)(les.steps[k].a||[]).forEach(a=>arr.push([a,k===i]));const gap=Math.min(40,(SH-96)/Math.max(arr.length,1));
+ let o='<svg viewBox="0 0 '+SW+' '+SH+'" role="img" aria-label="Message sequence, step '+(i+1)+'" font-family="Inter">';
+ A.forEach((a,j)=>{const x=X(j);o+='<line x1="'+x+'" y1="66" x2="'+x+'" y2="'+(SH-6)+'" stroke="#24443a" stroke-width="2" stroke-dasharray="4 5"/><rect x="'+(x-90)+'" y="6" width="180" height="58" rx="8" fill="#11261f" stroke="#9fbcb1" stroke-width="2"/>'+a.split('|').map((t,q)=>'<text x="'+x+'" y="'+(26+q*15)+'" text-anchor="middle" font-size="'+(q?12:14)+'" font-weight="'+(q?400:700)+'" fill="'+(q?'#9fbcb1':'#eaf4ef')+'">'+esc(t)+'</text>').join('')});
+ arr.forEach(([[f,t,lab,dash,col],nw],q)=>{const y=96+q*gap,x1=X(f),x2=X(t),d=x2>x1?1:-1,c=col||(nw?'#e0803f':'#4d8a73');o+='<g'+(nw?' class="pop"':'')+'><line x1="'+x1+'" y1="'+y+'" x2="'+(x2-d*10)+'" y2="'+y+'" stroke="'+c+'" stroke-width="'+(nw?3:2)+'"'+(dash?' stroke-dasharray="6 5"':'')+' class="'+(nw?'draw':'')+'"/><path d="M'+x2+' '+y+'l'+(-d*12)+' -6v12z" fill="'+c+'"/><text x="'+((x1+x2)/2)+'" y="'+(y-7)+'" text-anchor="middle" font-size="13.5" font-weight="'+(nw?700:500)+'" fill="'+(nw?'#ffd2ad':'#9fbcb1')+'" style="paint-order:stroke;stroke:#081411;stroke-width:4px">'+esc(lab)+'</text></g>'});
+ return o+'</svg>'}
+let tok=0;
+function packets(svg,les,i){const s=les.steps[i];if(!s.p)return 0;const N=sceneAt(les,i).n,g=svg.querySelector('.pks'),my=++tok,HOP=matchMedia('(prefers-reduced-motion: reduce)').matches?0:750;let maxh=0;
+ const items=s.p.map(([path,lab,col])=>{const w=Math.max(40,lab.length*7.4+18);g.insertAdjacentHTML('beforeend','<g><g class="lb"><rect x="'+(-w/2)+'" y="-30" width="'+w+'" height="22" rx="6" fill="'+(col||'#e0803f')+'"/><text y="-14" text-anchor="middle" font-size="13" font-weight="700" fill="#1b0d03">'+esc(lab)+'</text></g><circle r="8" fill="'+(col||'#e0803f')+'" stroke="#fff" stroke-width="2"/></g>');maxh=Math.max(maxh,path.length-1);return {el:g.lastElementChild,w,pts:path.map(id=>N[id])}});
+ const t0=performance.now();function f(now){if(my!==tok)return;let done=true;items.forEach(it=>{const hops=it.pts.length-1,tt=HOP?Math.min((now-t0)/HOP,hops):hops;if(tt<hops)done=false;const h=Math.min(Math.floor(tt),hops-1),r=tt-h,A=it.pts[h],B=it.pts[h+1]||A;const e=r<.5?2*r*r:1-Math.pow(-2*r+2,2)/2;const px=A[0]+(B[0]-A[0])*e;it.el.setAttribute('transform','translate('+px+' '+(A[1]+(B[1]-A[1])*e)+')');const dx=Math.min(0,SW-4-(px+it.w/2))+Math.max(0,4-(px-it.w/2));it.el.firstChild.setAttribute('transform','translate('+dx+' 0)')});if(!done)requestAnimationFrame(f)}requestAnimationFrame(f);return maxh*HOP}
+
+/* ---------- lesson view ---------- */
+let cur=-1,idx=0,timer=null,playing=false;
+function renderStep(){const les=L[cur],s=les.steps[idx],k=s.k||les.k,st=$('#stage');clearTimeout(timer);
+ let html=k==='topo'?topo(les,idx):k==='seq'?seq(les,idx):'<div class="ht">'+s.h+'</div>';
+ if(s.tb)html+='<div class="tbt pop">'+esc(s.tb.t)+'</div>'+tb(s.tb.h,s.tb.r,s.tb.nw);
+ st.innerHTML=html;$('#cap').textContent=s.s;$('#cnt').textContent='Step '+(idx+1)+' of '+les.steps.length;
+ $('#dots').innerHTML=les.steps.map((_,j)=>'<i class="'+(j<=idx?'on':'')+'"></i>').join('');
+ $('#back').disabled=idx===0;$('#next').disabled=idx===les.steps.length-1;
+ const d=k==='topo'?packets(st.querySelector('svg'),les,idx):0;
+ if(playing){if(idx<les.steps.length-1)timer=setTimeout(()=>{idx++;renderStep()},d+Math.max(3500,s.s.length*45));else setPlay(false)}}
+function setPlay(v){playing=v;$('#play').textContent=v?'Pause':(idx===L[cur].steps.length-1?'Replay':'Play');if(v){if(idx===L[cur].steps.length-1)idx=0;renderStep()}else clearTimeout(timer)}
+function lesson(i){cur=i;idx=0;playing=false;const l=L[i];
+ $('#view').innerHTML='<p style="margin:0"><a href="#home">← All fundamentals</a></p><h2>'+(i+1)+'. '+esc(l.t)+'</h2>'+l.intro+'<h3 class="sub">Key words</h3><dl class="kw">'+l.kw.map(([a,b])=>'<dt>'+esc(a)+'</dt><dd>'+esc(b)+'</dd>').join('')+'</dl><h3 class="sub">Watch it happen</h3><div class="player"><div class="stage" id="stage"></div><p class="cap" id="cap" aria-live="polite"></p><div class="ctl"><button id="back">← Back</button><button class="pri" id="play">Play</button><button id="next">Next →</button><div class="dots" id="dots"></div><span class="n" id="cnt"></span></div></div><h3 class="sub">Exercises</h3><div id="quiz"></div><div class="endbar" id="end"></div>';
+ renderStep();quiz();end()}
+function quiz(){const i=cur;$('#quiz').innerHTML=L[i].quiz.map((q,k)=>'<div class="qc" data-k="'+k+'"><p>'+(k+1)+'. '+esc(q[0])+'</p><div class="qo">'+q[1].map((o,j)=>'<button data-j="'+j+'">'+esc(o)+'</button>').join('')+'</div><div class="qe" aria-live="polite"></div></div>').join('')+'<button id="retry">Try the exercises again</button>'}
+function end(){const i=cur,id=fid(i),ok=S.read[id];$('#end').innerHTML=(ok?'<button disabled>Studied ✓</button>':'<button class="pri" id="study">Mark as studied (+10 XP)</button>')+(i>0?'<a href="#'+fid(i-1)+'">Previous</a>':'')+(i<L.length-1?'<a href="#'+fid(i+1)+'">Next lesson</a>':'<a href="learn.html#lab-0">Start the labs: Lab 0</a>')+'<a href="index.html#missions">NetOps Quest</a>'}
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.id==='next'){setPlay(false);idx++;renderStep();return}
+ if(t.id==='back'){setPlay(false);idx--;renderStep();return}
+ if(t.id==='play'){setPlay(!playing);return}
+ if(t.id==='retry'){quiz();return}
+ if(t.id==='study'){const id=fid(cur);if(!S.read[id])award(10,'Lesson studied',()=>S.read[id]=1);end();return}
+ const b=t.closest('.qo button');if(b){const c=b.closest('.qc');if(c.dataset.done)return;c.dataset.done=1;const k=+c.dataset.k,q=L[cur].quiz[k],j=+b.dataset.j,bs=c.querySelectorAll('button');bs[q[2]].classList.add('right');if(j!==q[2])b.classList.add('wrong');c.querySelector('.qe').innerHTML=(j===q[2]?'<b style="color:var(--ok)">Correct.</b> ':'<b style="color:var(--bad)">Not quite.</b> ')+esc(q[3]);const key='F'+(cur+1)+'-'+k;if(j===q[2]&&!S.qok[key])award(5,'Exercise',()=>S.qok[key]=1)}});
+function route(){load();setPlay&&clearTimeout(timer);playing=false;tok++;const h=location.hash.slice(1),m=/^fund-(\d+)$/.exec(h),i=m?+m[1]-1:-1;const on=i>=0&&i<L.length;$('#home').hidden=on;$('#hero').hidden=on;$('#view').hidden=!on;if(on){lesson(i);scrollTo(0,0)}else cards();me()}
+addEventListener('hashchange',route);addEventListener('storage',()=>{load();me()});
+route();
+}
+</script>
+</body>
+</html>
